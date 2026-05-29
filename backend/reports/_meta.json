@@ -1,0 +1,90 @@
+{
+  "ddefaeec-308d-4f85-8103-d4922c822cb1": {
+    "id": "ddefaeec-308d-4f85-8103-d4922c822cb1",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-15T09:05:11.692651",
+    "file_path": "/opt/soc-platform/backend/reports/ddefaeec-308d-4f85-8103-d4922c822cb1.md",
+    "file_name": "ddefaeec-308d-4f85-8103-d4922c822cb1.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  },
+  "aca0e759-c706-460d-83c6-e8cbbcd88cda": {
+    "id": "aca0e759-c706-460d-83c6-e8cbbcd88cda",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-14T10:22:41.308300",
+    "file_path": "/opt/soc-platform/backend/reports/aca0e759-c706-460d-83c6-e8cbbcd88cda.md",
+    "file_name": "aca0e759-c706-460d-83c6-e8cbbcd88cda.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  },
+  "31fe4ed3-1938-4c40-b169-8b731f7c111a": {
+    "id": "31fe4ed3-1938-4c40-b169-8b731f7c111a",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-14T10:46:16.868501",
+    "file_path": "/opt/soc-platform/backend/reports/31fe4ed3-1938-4c40-b169-8b731f7c111a.md",
+    "file_name": "31fe4ed3-1938-4c40-b169-8b731f7c111a.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  },
+  "c051afdb-2d72-423a-8729-64ebb22ff53a": {
+    "id": "c051afdb-2d72-423a-8729-64ebb22ff53a",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-15T09:08:59.275629",
+    "file_path": "/opt/soc-platform/backend/reports/c051afdb-2d72-423a-8729-64ebb22ff53a.md",
+    "file_name": "c051afdb-2d72-423a-8729-64ebb22ff53a.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  },
+  "52dadb95-eff9-4674-857f-f6df7285718e": {
+    "id": "52dadb95-eff9-4674-857f-f6df7285718e",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-15T08:51:00.336243",
+    "file_path": "/opt/soc-platform/backend/reports/52dadb95-eff9-4674-857f-f6df7285718e.md",
+    "file_name": "52dadb95-eff9-4674-857f-f6df7285718e.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  },
+  "2a8eecec-263b-48dc-b3fe-8e6b8ee6ae43": {
+    "id": "2a8eecec-263b-48dc-b3fe-8e6b8ee6ae43",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-15T08:46:13.380622",
+    "file_path": "/opt/soc-platform/backend/reports/2a8eecec-263b-48dc-b3fe-8e6b8ee6ae43.md",
+    "file_name": "2a8eecec-263b-48dc-b3fe-8e6b8ee6ae43.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  },
+  "4940ca44-5e0d-497a-a583-d56d4120d0d9": {
+    "id": "4940ca44-5e0d-497a-a583-d56d4120d0d9",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-15T08:42:40.199023",
+    "file_path": "/opt/soc-platform/backend/reports/4940ca44-5e0d-497a-a583-d56d4120d0d9.md",
+    "file_name": "4940ca44-5e0d-497a-a583-d56d4120d0d9.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  },
+  "8d26e862-369e-4b05-86e1-fd20a781bc12": {
+    "id": "8d26e862-369e-4b05-86e1-fd20a781bc12",
+    "title": "Report (markdown)",
+    "format": "markdown",
+    "created_at": "2026-05-15T09:07:01.260121",
+    "file_path": "/opt/soc-platform/backend/reports/8d26e862-369e-4b05-86e1-fd20a781bc12.md",
+    "file_name": "8d26e862-369e-4b05-86e1-fd20a781bc12.md",
+    "file_size": 191,
+    "status": "completed",
+    "recovered": true
+  }
+}

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>{{ title }} - 渗透测试报告</title>
+<style>
+  @page { size: A4; margin: 25mm 20mm 25mm 20mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif; color: #333; line-height: 1.6; font-size: 11pt; }
+
+  .cover { page-break-after: always; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 90vh; text-align: center; }
+  .cover-logo { font-size: 48px; color: #d32f2f; margin-bottom: 40px; }
+  .cover-title { font-size: 32px; font-weight: bold; color: #d32f2f; margin-bottom: 10px; letter-spacing: 4px; }
+  .cover-subtitle { font-size: 18px; color: #666; margin-bottom: 60px; }
+  .cover-meta { font-size: 13px; color: #888; line-height: 2.2; }
+  .cover-line { width: 60%; border: none; border-top: 3px solid #d32f2f; margin-bottom: 30px; }
+  .confidential { color: #d32f2f; font-weight: bold; font-size: 14px; margin-top: 40px; }
+
+  .section { margin-bottom: 30px; page-break-inside: avoid; }
+  .section h2 { color: #d32f2f; border-left: 4px solid #d32f2f; padding-left: 12px; font-size: 18px; margin-bottom: 16px; }
+  .section h3 { color: #333; font-size: 14px; margin: 16px 0 10px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; }
+  thead th { background: #d32f2f; color: #fff; padding: 8px 10px; text-align: left; font-weight: 500; }
+  thead th.blue { background: #1a73e8; }
+  tbody td { padding: 7px 10px; border-bottom: 1px solid #eee; }
+  tbody tr:nth-child(even) { background: #f8f9fa; }
+
+  .sev-critical { color: #d32f2f; font-weight: bold; }
+  .sev-high { color: #f57c00; font-weight: bold; }
+  .sev-medium { color: #f9a825; font-weight: bold; }
+  .sev-low { color: #388e3c; font-weight: bold; }
+  .sev-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; }
+  .sev-badge.critical { background: #ffebee; color: #c62828; }
+  .sev-badge.high { background: #fff3e0; color: #e65100; }
+  .sev-badge.medium { background: #fffde7; color: #f57f17; }
+  .sev-badge.low { background: #e8f5e9; color: #2e7d32; }
+
+  .metric-card { display: inline-block; width: 18%; margin: 8px 1%; background: #f8f9fa; border-radius: 8px; padding: 16px; text-align: center; vertical-align: top; }
+  .metric-value { font-size: 28px; font-weight: bold; }
+  .metric-label { font-size: 12px; color: #666; margin-top: 4px; }
+
+  .score-ring { display: inline-block; width: 120px; height: 120px; border-radius: 50%; line-height: 120px; text-align: center; font-size: 36px; font-weight: bold; margin: 10px; }
+  .score-excellent { background: #e8f5e9; color: #2e7d32; border: 4px solid #2e7d32; }
+  .score-good { background: #fffde7; color: #f57f17; border: 4px solid #f57f17; }
+  .score-warning { background: #fff3e0; color: #e65100; border: 4px solid #e65100; }
+  .score-danger { background: #ffebee; color: #c62828; border: 4px solid #c62828; }
+
+  .score-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 20px 0; }
+  .score-item { text-align: center; width: 100px; }
+  .score-item .ring { width: 80px; height: 80px; border-radius: 50%; line-height: 80px; text-align: center; font-size: 22px; font-weight: bold; margin: 0 auto 6px; }
+  .score-item .label { font-size: 11px; color: #666; }
+
+  .attack-chain { display: flex; align-items: center; justify-content: center; margin: 20px 0; flex-wrap: wrap; gap: 8px; }
+  .chain-step { background: #f8f9fa; border: 2px solid #1a73e8; border-radius: 8px; padding: 10px 16px; text-align: center; min-width: 100px; }
+  .chain-step.active { background: #e3f2fd; border-color: #d32f2f; }
+  .chain-arrow { font-size: 20px; color: #1a73e8; }
+
+  .finding-card { border: 1px solid #e0e0e0; border-radius: 6px; margin: 12px 0; overflow: hidden; page-break-inside: avoid; }
+  .finding-header { padding: 10px 14px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+  .finding-header.critical { background: #ffebee; color: #c62828; }
+  .finding-header.high { background: #fff3e0; color: #e65100; }
+  .finding-header.medium { background: #fffde7; color: #f57f17; }
+  .finding-header.low { background: #e8f5e9; color: #2e7d32; }
+  .finding-body { padding: 10px 14px; font-size: 10pt; }
+  .finding-body p { margin: 4px 0; }
+  .finding-body .evidence-box { background: #f5f5f5; border: 1px solid #ddd; padding: 8px; font-family: monospace; font-size: 9pt; margin: 6px 0; word-break: break-all; white-space: pre-wrap; max-height: 150px; overflow: hidden; }
+
+  .priority-table thead th { background: #333; }
+  .priority-table .p0 { background: #ffebee; font-weight: bold; color: #c62828; }
+  .priority-table .p1 { background: #fff3e0; font-weight: bold; color: #e65100; }
+  .priority-table .p2 { background: #fffde7; }
+  .priority-table .p3 { background: #f5f5f5; color: #999; }
+
+  .critical-box { background: #ffebee; border-left: 4px solid #d32f2f; padding: 12px 16px; margin: 8px 0; font-size: 10pt; }
+  .warning-box { background: #fff3e0; border-left: 4px solid #f57c00; padding: 12px 16px; margin: 8px 0; font-size: 10pt; }
+
+  .footer { text-align: center; color: #999; font-size: 9pt; margin-top: 40px; padding-top: 16px; border-top: 1px solid #eee; }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-logo">🎯</div>
+  <h1 class="cover-title">渗透测试报告</h1>
+  <div class="cover-subtitle">Penetration Testing Report</div>
+  <hr class="cover-line">
+  <div class="cover-meta">
+    <p>报告编号：{{ report_id }}</p>
+    <p>生成时间：{{ generated_at }}</p>
+    {% if task %}<p>测试目标：{{ task.target }}</p>{% endif %}
+    <p>生成引擎：{{ generator }}</p>
+  </div>
+  <div class="confidential">🔴 绝密 — 仅限授权人员查阅</div>
+</div>
+
+<!-- Section 1: Executive Summary -->
+<div class="section">
+  <h2>一、执行概述</h2>
+  <table>
+    <tr><th style="width:20%">项目</th><th>详情</th></tr>
+    {% if task %}
+    <tr><td>测试目标</td><td>{{ task.target }}</td></tr>
+    <tr><td>任务名称</td><td>{{ task.name }}</td></tr>
+    <tr><td>测试引擎</td><td>{{ task.engine }}</td></tr>
+    <tr><td>测试策略</td><td>{{ task.scan_type }}</td></tr>
+    <tr><td>开始时间</td><td>{{ task.started_at }}</td></tr>
+    <tr><td>完成时间</td><td>{{ task.completed_at }}</td></tr>
+    <tr><td>状态</td><td>{{ task.status }}</td></tr>
+    {% endif %}
+  </table>
+  <h3>测试方法论</h3>
+  <p>本次渗透测试参照以下标准执行：</p>
+  <table>
+    <thead class="blue"><tr><th>标准</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>PTES</td><td>渗透测试执行标准（Penetration Testing Execution Standard）</td></tr>
+      <tr><td>OWASP</td><td>开放 Web 应用安全项目测试指南</td></tr>
+      <tr><td>OSSTMM</td><td>开源安全测试方法论手册</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Section 2: Attack Chain -->
+<div class="section">
+  <h2>二、渗透测试路径</h2>
+  <div class="attack-chain">
+    <div class="chain-step {% if scanned_hosts > 0 %}active{% endif %}">🔍<br>信息收集</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step {% if total_vulns > 0 %}active{% endif %}">🐛<br>漏洞发现</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step {% if severity_counts.critical > 0 or weak_passwords|length > 0 %}active{% endif %}">💥<br>漏洞利用</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step {% if sensitive_ports|length > 3 %}active{% endif %}">⬆️<br>权限提升</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step {% if scanned_hosts > 3 %}active{% endif %}">🔀<br>横向移动</div>
+  </div>
+  <table>
+    <thead class="blue"><tr><th>阶段</th><th>状态</th><th>发现</th></tr></thead>
+    <tbody>
+      <tr><td>信息收集</td><td>{% if scanned_hosts > 0 %}✅ 已完成{% else %}⏳ 进行中{% endif %}</td><td>发现 {{ scanned_hosts }} 个存活主机，{{ open_ports }} 个开放端口</td></tr>
+      <tr><td>漏洞发现</td><td>{% if total_vulns > 0 %}✅ 已完成{% else %}⏳ 进行中{% endif %}</td><td>发现 {{ total_vulns }} 个漏洞</td></tr>
+      <tr><td>漏洞利用</td><td>{% if severity_counts.critical > 0 or weak_passwords|length > 0 %}✅ 有发现{% else %}⚪ 未发现可利用漏洞{% endif %}</td><td>严重:{{ severity_counts.critical }} 高危:{{ severity_counts.high }} 弱口令:{{ weak_passwords|length }}</td></tr>
+      <tr><td>权限提升</td><td>{% if sensitive_ports|length > 5 %}⚠️ 有风险{% else %}⚪ 未深入{% endif %}</td><td>发现 {{ sensitive_ports|length }} 个敏感端口暴露</td></tr>
+      <tr><td>横向移动</td><td>{% if scanned_hosts > 3 %}⚠️ 有风险{% else %}⚪ 未深入{% endif %}</td><td>内部网络可达 {{ scanned_hosts }} 个主机</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Section 3: Sensitive Ports -->
+<div class="section">
+  <h2>三、敏感端口检测</h2>
+  {% if sensitive_ports %}
+  <div class="warning-box">⚠ 发现 {{ sensitive_ports|length }} 个敏感端口暴露，攻击者可利用这些端口进行远程控制或数据窃取。</div>
+  <table>
+    <thead><tr><th>IP</th><th>端口</th><th>预期服务</th><th>实际服务</th><th>风险等级</th></tr></thead>
+    <tbody>
+    {% for sp in sensitive_ports %}
+      <tr>
+        <td>{{ sp.ip }}</td>
+        <td>{{ sp.port }}</td>
+        <td>{{ sp.service }}</td>
+        <td>{{ sp.actual_service }}</td>
+        <td><span class="sev-badge {{ sp.severity }}">{{ sp.severity }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#388e3c;">✓ 未发现敏感端口暴露。</p>
+  {% endif %}
+</div>
+
+<!-- Section 4: Weak Passwords -->
+<div class="section">
+  <h2>四、弱口令检查结果</h2>
+  {% if weak_passwords %}
+  <div class="critical-box">🔴 发现 {{ weak_passwords|length }} 个弱口令，攻击者可直接获取系统访问权限。</div>
+  <table>
+    <thead><tr><th>IP</th><th>端口</th><th>服务</th><th>证据（密码已脱敏）</th></tr></thead>
+    <tbody>
+    {% for wp in weak_passwords %}
+      <tr>
+        <td>{{ wp.ip }}</td>
+        <td>{{ wp.port }}</td>
+        <td>{{ wp.service }}</td>
+        <td style="font-size:9pt;max-width:400px;word-break:break-all;">{{ wp.evidence[:200] }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#388e3c;">✓ 未检测到弱口令。</p>
+  {% endif %}
+</div>
+
+<!-- Section 5: Exploit Results -->
+<div class="section">
+  <h2>五、漏洞利用结果</h2>
+  {% set critical_high_vulns = vulns_by_severity.get('critical', []) + vulns_by_severity.get('high', []) %}
+  {% if critical_high_vulns %}
+  <table>
+    <thead><tr><th>漏洞</th><th>CVE</th><th>级别</th><th>CVSS</th><th>影响资产</th></tr></thead>
+    <tbody>
+    {% for v in critical_high_vulns %}
+      <tr>
+        <td>{{ v.title }}</td>
+        <td>{{ v.cve_id or '-' }}</td>
+        <td><span class="sev-badge {{ v.severity }}">{{ v.severity }}</span></td>
+        <td>{{ v.cvss_score or '-' }}</td>
+        <td>{{ v.affected_asset or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>未发现可被直接利用的高危漏洞。</p>
+  {% endif %}
+</div>
+
+<!-- Section 6: Security Score -->
+<div class="section">
+  <h2>六、安全评分</h2>
+  <div class="score-grid">
+    <div class="score-item">
+      <div class="ring {% if pen_scores.overall >= 80 %}score-excellent{% elif pen_scores.overall >= 60 %}score-good{% elif pen_scores.overall >= 40 %}score-warning{% else %}score-danger{% endif %}">{{ pen_scores.overall }}</div>
+      <div class="label">综合评分</div>
+    </div>
+    <div class="score-item">
+      <div class="ring {% if pen_scores.password >= 80 %}score-excellent{% elif pen_scores.password >= 60 %}score-good{% else %}score-danger{% endif %}">{{ pen_scores.password }}</div>
+      <div class="label">口令安全</div>
+    </div>
+    <div class="score-item">
+      <div class="ring {% if pen_scores.vuln_mgmt >= 80 %}score-excellent{% elif pen_scores.vuln_mgmt >= 60 %}score-good{% else %}score-danger{% endif %}">{{ pen_scores.vuln_mgmt }}</div>
+      <div class="label">漏洞管理</div>
+    </div>
+    <div class="score-item">
+      <div class="ring {% if pen_scores.network >= 80 %}score-excellent{% elif pen_scores.network >= 60 %}score-good{% else %}score-danger{% endif %}">{{ pen_scores.network }}</div>
+      <div class="label">网络安全</div>
+    </div>
+    <div class="score-item">
+      <div class="ring {% if pen_scores.config >= 80 %}score-excellent{% elif pen_scores.config >= 60 %}score-good{% else %}score-danger{% endif %}">{{ pen_scores.config }}</div>
+      <div class="label">配置安全</div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 7: Detailed Findings -->
+<div class="section">
+  <h2>七、详细发现</h2>
+  {% for sev in ['critical','high','medium','low','info'] %}
+    {% set vulns_list = vulns_by_severity[sev] %}
+    {% if vulns_list %}
+    <h3><span class="sev-badge {{ sev }}">{{ severity_labels[sev] }}</span> — {{ vulns_list|length }} 个发现</h3>
+    {% for v in vulns_list %}
+    <div class="finding-card">
+      <div class="finding-header {{ sev }}">
+        <span>{% if v.cve_id %}{{ v.cve_id }} — {% endif %}{{ v.title }}</span>
+        <span class="sev-badge {{ sev }}">{{ severity_labels[sev] }}</span>
+      </div>
+      <div class="finding-body">
+        <p><strong>发现类型：</strong>{{ v.severity }}</p>
+        {% if v.cvss_score %}<p><strong>CVSS 评分：</strong>{{ v.cvss_score }}</p>{% endif %}
+        {% if v.affected_asset %}<p><strong>影响资产：</strong>{{ v.affected_asset }}</p>{% endif %}
+        {% if v.description %}<p><strong>详细描述：</strong>{{ v.description }}</p>{% endif %}
+        {% if v.evidence %}
+        <p><strong>证据：</strong></p>
+        <div class="evidence-box">{{ v.evidence[:500] }}</div>
+        {% endif %}
+        {% if v.remediation %}<p><strong>修复建议：</strong>{{ v.remediation }}</p>{% endif %}
+        <p><strong>修复难度：</strong>
+          {% if sev == 'critical' or sev == 'high' %}中等
+          {% elif sev == 'medium' %}简单
+          {% else %}简单
+          {% endif %}
+        </p>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  {% endfor %}
+  {% if total_vulns == 0 %}
+  <p style="color:#388e3c;text-align:center;padding:40px;">✓ 未发现安全漏洞。</p>
+  {% endif %}
+</div>
+
+<!-- Section 8: Attack Surface -->
+<div class="section">
+  <h2>八、攻击面分析</h2>
+  <h3>外部暴露面</h3>
+  {% if external_services %}
+  <div class="warning-box">以下服务可被外部直接访问，构成潜在入侵入口。</div>
+  <table>
+    <thead class="blue"><tr><th>IP</th><th>端口</th><th>服务</th><th>风险</th></tr></thead>
+    <tbody>
+    {% for svc in external_services %}
+      <tr>
+        <td>{{ svc.ip }}</td>
+        <td>{{ svc.port }}</td>
+        <td>{{ svc.service }}</td>
+        <td><span class="sev-badge {{ svc.severity }}">{{ svc.severity }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#388e3c;">✓ 未发现高风险外部暴露面。</p>
+  {% endif %}
+
+  <h3>内部风险面</h3>
+  {% if internal_risks %}
+  <table>
+    <thead class="blue"><tr><th>IP</th><th>端口</th><th>服务</th><th>风险</th></tr></thead>
+    <tbody>
+    {% for svc in internal_risks %}
+      <tr>
+        <td>{{ svc.ip }}</td>
+        <td>{{ svc.port }}</td>
+        <td>{{ svc.service }}</td>
+        <td><span class="sev-badge {{ svc.severity }}">{{ svc.severity }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>未发现明显内部风险面。</p>
+  {% endif %}
+</div>
+
+<!-- Section 9: Remediation -->
+<div class="section">
+  <h2>九、修复建议</h2>
+  {% if remediation_plan %}
+  <table class="priority-table">
+    <thead><tr><th>优先级</th><th>时限</th><th>类别</th><th>建议</th><th>关联漏洞</th></tr></thead>
+    <tbody>
+    {% for r in remediation_plan %}
+      <tr class="{{ r.priority_class }}">
+        <td><strong>{{ r.priority }}</strong></td>
+        <td>
+          {% if r.priority == 'P0' %}立即修复
+          {% elif r.priority == 'P1' %}7天内
+          {% elif r.priority == 'P2' %}30天内
+          {% else %}计划修复
+          {% endif %}
+        </td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.recommendation }}</td>
+        <td>{{ r.related_vulns }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>无需修复项。</p>
+  {% endif %}
+</div>
+
+<!-- Section 10: Appendix -->
+<div class="section">
+  <h2>十、附录</h2>
+  <h3>A. 完整开放端口列表</h3>
+  <table>
+    <thead class="blue"><tr><th>IP</th><th>端口</th><th>协议</th><th>服务</th><th>版本</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for r in results[:100] %}
+      <tr>
+        <td>{{ r.ip }}</td><td>{{ r.port }}</td><td>{{ r.protocol }}</td>
+        <td>{{ r.service }}</td><td>{{ r.version }}</td><td>{{ r.state }}</td>
+      </tr>
+    {% endfor %}
+    {% if results|length > 100 %}<tr><td colspan="6" style="text-align:center;color:#999;">...共 {{ results|length }} 条，仅显示前 100 条</td></tr>{% endif %}
+    </tbody>
+  </table>
+
+  <h3>B. 完整漏洞列表</h3>
+  <table>
+    <thead class="blue"><tr><th>标题</th><th>CVE</th><th>级别</th><th>CVSS</th></tr></thead>
+    <tbody>
+    {% for v in vulns_list[:100] %}
+      <tr>
+        <td>{{ v.title }}</td><td>{{ v.cve_id or '-' }}</td>
+        <td><span class="sev-badge {{ v.severity }}">{{ v.severity }}</span></td>
+        <td>{{ v.cvss_score or '-' }}</td>
+      </tr>
+    {% endfor %}
+    {% if vulns_list|length > 100 %}<tr><td colspan="4" style="text-align:center;color:#999;">...共 {{ vulns_list|length }} 条</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <p>{{ generated_at }} | SOC Platform 自动生成 | 报告编号：{{ report_id }}</p>
+</div>
+
+</body>
+</html>

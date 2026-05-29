@@ -1,0 +1,159 @@
+services:
+  mysql:
+    image: soc-platform/mysql:8.0
+    container_name: soc-mysql
+    restart: unless-stopped
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./deploy/mysql/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Shanghai
+    command: --default-time-zone='+08:00' --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    networks:
+      - soc-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: soc-platform/redis:7-alpine
+    container_name: soc-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass "${REDIS_PASSWORD:-SocR3d1s_2026}"
+    networks:
+      - soc-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-SocR3d1s_2026}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: soc-backend
+    restart: unless-stopped
+    volumes:
+      - backend_logs:/app/logs
+      - scan_data:/app/data
+      - reports_data:/app/reports
+      - ./backend/routers:/app/routers:ro
+      - ./backend/main.py:/app/main.py:ro
+      - ./backend/models/models.py:/app/models/models.py:ro
+      - ./backend/services/search.py:/app/services/search.py:ro
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-SocR3d1s_2026}@redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:29480}
+      JWT_SECRET: ${JWT_SECRET}
+      CREDENTIAL_SECRET: ${CREDENTIAL_SECRET}
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-Admin@2026}
+      DEBUG: ${DEBUG:-true}
+      TZ: Asia/Shanghai
+    ports:
+      - "${BACKEND_PORT:-9090}:9090"
+    networks:
+      - soc-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9090/api/v1/system/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  celery-worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.worker
+    container_name: soc-celery-worker
+    restart: unless-stopped
+    volumes:
+      - backend_logs:/app/logs
+      - scan_data:/app/data
+      - reports_data:/app/reports
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-SocR3d1s_2026}@redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:29480}
+      CREDENTIAL_SECRET: ${CREDENTIAL_SECRET}
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-Admin@2026}
+      TZ: Asia/Shanghai
+    networks:
+      - soc-net
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: soc-celery-beat
+    restart: unless-stopped
+    volumes:
+      - backend_logs:/app/logs
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-SocR3d1s_2026}@redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:29480}
+      TZ: Asia/Shanghai
+    networks:
+      - soc-net
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["celery", "-A", "tasks.celery_app", "beat", "--loglevel=info"]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: soc-frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "${FRONTEND_PORT:-29480}:80"
+    networks:
+      - soc-net
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  soc-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:
+  backend_logs:
+  scan_data:
+  reports_data:

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>{{ title }} - 资产发现报告</title>
+<style>
+  @page { size: A4; margin: 25mm 20mm 25mm 20mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif; color: #333; line-height: 1.6; font-size: 11pt; }
+
+  .cover { page-break-after: always; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 90vh; text-align: center; }
+  .cover-logo { font-size: 48px; color: #1a73e8; margin-bottom: 40px; }
+  .cover-title { font-size: 32px; font-weight: bold; color: #1a73e8; margin-bottom: 10px; letter-spacing: 4px; }
+  .cover-subtitle { font-size: 18px; color: #666; margin-bottom: 60px; }
+  .cover-meta { font-size: 13px; color: #888; line-height: 2.2; }
+  .cover-line { width: 60%; border: none; border-top: 3px solid #1a73e8; margin-bottom: 30px; }
+  .confidential { color: #d32f2f; font-weight: bold; font-size: 14px; margin-top: 40px; }
+
+  .section { margin-bottom: 30px; page-break-inside: avoid; }
+  .section h2 { color: #1a73e8; border-left: 4px solid #1a73e8; padding-left: 12px; font-size: 18px; margin-bottom: 16px; }
+  .section h3 { color: #333; font-size: 14px; margin: 16px 0 10px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; }
+  thead th { background: #1a73e8; color: #fff; padding: 8px 10px; text-align: left; font-weight: 500; }
+  tbody td { padding: 7px 10px; border-bottom: 1px solid #eee; }
+  tbody tr:nth-child(even) { background: #f8f9fa; }
+
+  .sev-critical { color: #d32f2f; font-weight: bold; }
+  .sev-high { color: #f57c00; font-weight: bold; }
+  .sev-medium { color: #f9a825; font-weight: bold; }
+  .sev-low { color: #388e3c; font-weight: bold; }
+  .sev-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; }
+  .sev-badge.critical { background: #ffebee; color: #c62828; }
+  .sev-badge.high { background: #fff3e0; color: #e65100; }
+  .sev-badge.medium { background: #fffde7; color: #f57f17; }
+  .sev-badge.low { background: #e8f5e9; color: #2e7d32; }
+
+  .metric-card { display: inline-block; width: 22%; margin: 8px 1%; background: #f8f9fa; border-radius: 8px; padding: 16px; text-align: center; vertical-align: top; }
+  .metric-value { font-size: 28px; font-weight: bold; color: #1a73e8; }
+  .metric-label { font-size: 12px; color: #666; margin-top: 4px; }
+
+  .bar-chart { display: flex; align-items: flex-end; height: 200px; border-bottom: 2px solid #ccc; padding: 0 10px; margin: 16px 0; }
+  .bar-item { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .bar { background: #1a73e8; width: 30px; border-radius: 3px 3px 0 0; transition: height 0.3s; margin-bottom: 4px; min-height: 2px; }
+  .bar-label { font-size: 9px; color: #666; text-align: center; writing-mode: vertical-lr; transform: rotate(180deg); max-height: 80px; overflow: hidden; }
+  .bar-value { font-size: 9px; font-weight: bold; color: #333; }
+
+  .recommendation { background: #e8f5e9; border-left: 4px solid #388e3c; padding: 12px 16px; margin: 8px 0; font-size: 10pt; }
+
+  .footer { text-align: center; color: #999; font-size: 9pt; margin-top: 40px; padding-top: 16px; border-top: 1px solid #eee; }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-logo">🔍</div>
+  <h1 class="cover-title">资产发现报告</h1>
+  <div class="cover-subtitle">Asset Discovery Report</div>
+  <hr class="cover-line">
+  <div class="cover-meta">
+    <p>报告编号：{{ report_id }}</p>
+    <p>生成时间：{{ generated_at }}</p>
+    {% if task %}<p>扫描目标：{{ task.target }}</p>{% endif %}
+    <p>生成引擎：{{ generator }}</p>
+  </div>
+  <div class="confidential">⚠ 机密 — 仅限授权人员查阅</div>
+</div>
+
+<!-- Section 1: Executive Summary -->
+<div class="section">
+  <h2>一、执行概述</h2>
+  <table>
+    <tr><th style="width:20%">项目</th><th>详情</th></tr>
+    {% if task %}
+    <tr><td>任务名称</td><td>{{ task.name }}</td></tr>
+    <tr><td>扫描目标</td><td>{{ task.target }}</td></tr>
+    <tr><td>扫描引擎</td><td>{{ task.engine }}</td></tr>
+    <tr><td>扫描策略</td><td>{{ task.scan_type }}</td></tr>
+    <tr><td>开始时间</td><td>{{ task.started_at }}</td></tr>
+    <tr><td>完成时间</td><td>{{ task.completed_at }}</td></tr>
+    <tr><td>状态</td><td>{{ task.status }}</td></tr>
+    {% endif %}
+  </table>
+  <div style="margin-top: 20px;">
+    <div class="metric-card">
+      <div class="metric-value">{{ scanned_hosts }}</div>
+      <div class="metric-label">存活主机</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">{{ open_ports }}</div>
+      <div class="metric-label">开放端口</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">{{ services_count }}</div>
+      <div class="metric-label">服务类型</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">{{ sensitive_ports|length }}</div>
+      <div class="metric-label">敏感端口</div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 2: Alive Assets -->
+<div class="section">
+  <h2>二、存活资产清单</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>IP 地址</th>
+        <th>开放端口数</th>
+        <th>发现的服务</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for ip, info in host_ports.items() %}
+      <tr>
+        <td>{{ ip }}</td>
+        <td>{{ info.ports|length }}</td>
+        <td>{{ info.services|join(', ') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if subnet_hosts %}
+  <h3>按网段分组统计</h3>
+  <table>
+    <thead>
+      <tr><th>网段</th><th>主机数</th><th>详情</th></tr>
+    </thead>
+    <tbody>
+    {% for subnet, hosts in subnet_hosts.items() %}
+      <tr>
+        <td>{{ subnet }}</td>
+        <td>{{ hosts|length }}</td>
+        <td>{% for h in hosts[:5] %}{{ h.ip }}({{ h.port_count }}端口){% if not loop.last %}, {% endif %}{% endfor %}{% if hosts|length > 5 %}...共{{ hosts|length }}台{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<!-- Section 3: Port Statistics -->
+<div class="section">
+  <h2>三、端口开放统计</h2>
+  {% if top_ports %}
+  <h3>Top {{ top_ports|length }} 开放端口</h3>
+  <div class="bar-chart">
+    {% for item in top_ports %}
+    <div class="bar-item">
+      <div class="bar-value">{{ item.count }}</div>
+      <div class="bar" style="height: {% if top_ports[0].count > 0 %}{{ (item.count / top_ports[0].count * 160)|int }}{% else %}2{% endif %}px;"></div>
+      <div class="bar-label">{{ item.port }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if top_services %}
+  <h3>端口服务分布</h3>
+  <table>
+    <thead><tr><th>服务</th><th>出现次数</th></tr></thead>
+    <tbody>
+    {% for item in top_services %}
+      <tr><td>{{ item.service or '未知' }}</td><td>{{ item.count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<!-- Section 4: Asset Classification -->
+<div class="section">
+  <h2>四、资产分类统计</h2>
+  {% if top_services %}
+  <h3>服务类型分布</h3>
+  <table>
+    <thead><tr><th>服务类型</th><th>数量</th><th>占比</th></tr></thead>
+    <tbody>
+    {% set total_svc = top_services|map(attribute='count')|sum %}
+    {% for item in top_services[:15] %}
+      <tr>
+        <td>{{ item.service or '未知' }}</td>
+        <td>{{ item.count }}</td>
+        <td>{% if total_svc > 0 %}{{ (item.count / total_svc * 100)|round(1) }}%{% else %}0%{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<!-- Section 5: Sensitive Ports -->
+<div class="section">
+  <h2>五、敏感端口发现</h2>
+  {% if sensitive_ports %}
+  <p style="color: #d32f2f; margin-bottom: 12px;">⚠ 发现 {{ sensitive_ports|length }} 个敏感端口暴露，存在较高安全风险。</p>
+  <table>
+    <thead>
+      <tr>
+        <th>IP 地址</th>
+        <th>端口</th>
+        <th>预期服务</th>
+        <th>实际服务</th>
+        <th>风险等级</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for sp in sensitive_ports %}
+      <tr>
+        <td>{{ sp.ip }}</td>
+        <td>{{ sp.port }}</td>
+        <td>{{ sp.service }}</td>
+        <td>{{ sp.actual_service }}</td>
+        <td><span class="sev-badge {{ sp.severity }}">{{ sp.severity }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color: #388e3c;">✓ 未发现敏感端口暴露。</p>
+  {% endif %}
+</div>
+
+<!-- Section 6: Recommendations -->
+<div class="section">
+  <h2>六、建议</h2>
+  {% if sensitive_ports %}
+  <div class="recommendation">
+    <strong>🔴 高优先级：</strong>对发现的 {{ sensitive_ports|length }} 个敏感端口进行访问控制加固：
+    <ul style="margin: 8px 0 0 20px;">
+      <li>通过防火墙限制敏感端口的访问来源（仅允许可信内网 IP）</li>
+      <li>关闭不必要的服务端口，减少攻击面</li>
+      <li>对必须开放的敏感服务启用认证和加密传输</li>
+    </ul>
+  </div>
+  {% endif %}
+  <div class="recommendation">
+    <strong>🟡 常规建议：</strong>
+    <ul style="margin: 8px 0 0 20px;">
+      <li>定期执行资产发现扫描，保持资产清单的准确性</li>
+      <li>对新增资产进行安全基线检查</li>
+      <li>建立端口变更告警机制</li>
+      <li>对关键资产实施网络隔离策略</li>
+    </ul>
+  </div>
+</div>
+
+<div class="footer">
+  <p>{{ generated_at }} | SOC Platform 自动生成 | 报告编号：{{ report_id }}</p>
+</div>
+
+</body>
+</html>

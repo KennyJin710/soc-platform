@@ -1,0 +1,23 @@
+# SOC Platform Configuration
+# Values here can be overridden by environment variables (env vars take priority)
+
+mysql:
+  host: localhost
+  port: 3306
+  user: root
+  password: ""
+  database: soc_platform
+
+redis:
+  host: localhost
+  port: 6379
+  db: 0
+
+app:
+  host: "0.0.0.0"
+  port: 9090
+
+cors_origins: "http://localhost:3000,http://localhost:9090"
+
+db_echo: false
+scan_concurrency: 10

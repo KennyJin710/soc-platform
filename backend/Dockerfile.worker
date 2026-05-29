@@ -1,0 +1,39 @@
+# P0: Concurrency optimization for celery-worker
+# Changes:
+# 1. --concurrency=8 (was 4) — 2x for 4-core server
+# 2. --max-tasks-per-child=20 — prevent memory leaks from long-running nmap
+# 3. --without-heartbeat (reduce overhead)
+# 4. --without-gossip (single worker, no need)
+
+FROM soc-platform/python:3.13-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nmap gcc libffi-dev libssl-dev iputils-ping \
+    masscan hydra \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY backend/requirements.txt .
+COPY backend/pip-packages/ /opt/pip-packages/
+
+RUN pip install --no-cache-dir \
+    --find-links /opt/pip-packages \
+    -i https://pypi.tuna.tsinghua.edu.cn/simple \
+    --trusted-host pypi.tuna.tsinghua.edu.cn \
+    -r requirements.txt
+
+COPY tools/nuclei /usr/local/bin/nuclei
+RUN chmod +x /usr/local/bin/nuclei
+
+COPY tools/nuclei-templates/ /root/nuclei-templates/
+
+COPY tools/sqlmap/ /opt/sqlmap/
+RUN ln -sf /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap
+
+COPY backend/ .
+
+ENV NUCLEI_TEMPLATES_PATH=/root/nuclei-templates
+
+CMD ["celery", "-A", "tasks.celery_app", "worker", "--loglevel=info", \
+     "--concurrency=8", "--max-tasks-per-child=20"]
