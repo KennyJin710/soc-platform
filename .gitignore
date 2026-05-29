@@ -44,3 +44,6 @@ Thumbs.db
 *.pem
 *.key
 *.cert
+
+# pip-packages (rebuild from requirements.txt)
+soc-platform/backend/pip-packages/
