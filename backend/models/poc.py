@@ -1,3 +1,4 @@
+import uuid
 """CustomPoc model."""
 
 from datetime import datetime
@@ -16,7 +17,7 @@ class CustomPoc(Base, TimestampMixin):
         Index("idx_custom_poc_severity", "severity"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     poc_type: Mapped[str] = mapped_column(

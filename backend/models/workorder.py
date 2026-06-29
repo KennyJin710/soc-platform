@@ -1,3 +1,4 @@
+import uuid
 """WorkOrder, WorkOrderLog models."""
 
 from datetime import datetime
@@ -10,17 +11,17 @@ from models.base import Base, TimestampMixin
 
 
 class WorkOrder(Base, TimestampMixin):
-    __tablename__ = "work_orders_v2"
+    __tablename__ = "work_orders"
     __table_args__ = (
         Index("idx_work_orders_v2_status", "status"),
         Index("idx_work_orders_v2_assigned", "assigned_to"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     order_no: Mapped[str] = mapped_column(String(20), unique=True, nullable=False)
     title: Mapped[str] = mapped_column(String(512), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    vulnerability_id: Mapped[Optional[int]] = mapped_column(nullable=True)
+    vuln_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
     affected_asset: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
     severity: Mapped[str] = mapped_column(
         Enum("critical", "high", "medium", "low", "info", name="wo_severity_v2"),
@@ -36,6 +37,7 @@ class WorkOrder(Base, TimestampMixin):
     )
     assigned_to: Mapped[Optional[int]] = mapped_column(nullable=True)
     deadline: Mapped[Optional[datetime]] = mapped_column(nullable=True)
+    internal_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
     closed_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
 
@@ -43,10 +45,10 @@ class WorkOrder(Base, TimestampMixin):
 
 
 class WorkOrderLog(Base):
-    __tablename__ = "workorder_logs_v2"
+    __tablename__ = "workorder_logs"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    order_id: Mapped[int] = mapped_column(ForeignKey("work_orders_v2.id", ondelete="CASCADE"), nullable=False, index=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    order_id: Mapped[str] = mapped_column(ForeignKey("work_orders.id", ondelete="CASCADE"), nullable=False, index=True)
     action: Mapped[str] = mapped_column(String(32), nullable=False)
     detail: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     operator: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)

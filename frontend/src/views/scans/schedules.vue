@@ -53,8 +53,8 @@
             <el-switch
               v-model="row.enabled"
               @change="(val) => handleToggle(row, val)"
-              active-color="#2ed573"
-              inactive-color="#636e72"
+              active-color="var(--color-success)"
+              inactive-color="var(--text-muted)"
             />
           </template>
         </el-table-column>
@@ -313,7 +313,7 @@ onMounted(() => { fetchData() })
 
 .cron-code {
   background: var(--bg-darker);
-  color: #ffa502;
+  color: var(--color-medium);
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 13px;
@@ -324,7 +324,7 @@ onMounted(() => { fetchData() })
 
 .cron-hint {
   display: flex; align-items: center; gap: 6px;
-  color: #2ed573; font-size: 13px; padding: 8px 12px;
+  color: var(--color-success); font-size: 13px; padding: 8px 12px;
   background: rgba(46, 213, 115, 0.08);
   border: 1px solid rgba(46, 213, 115, 0.2);
   border-radius: 6px;

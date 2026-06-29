@@ -11,6 +11,7 @@ from typing import Optional
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from core.cache import cached, invalidate_cache
 from models.alert import AlertRule, Notification
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ def _now() -> datetime:
 # Alert Rules CRUD
 # ---------------------------------------------------------------------------
 
+@cached("alerts:rules", ttl=300)
 def list_alert_rules(
     db: Session,
     page: int = 1,
@@ -61,6 +63,7 @@ def create_alert_rule(db: Session, data: dict, user_id: str) -> AlertRule:
     db.add(rule)
     db.commit()
     db.refresh(rule)
+    invalidate_cache("alerts")
     return rule
 
 
@@ -77,6 +80,7 @@ def update_alert_rule(db: Session, rule_id: str, data: dict, user_id: str) -> Op
 
     db.commit()
     db.refresh(rule)
+    invalidate_cache("alerts")
     return rule
 
 
@@ -85,6 +89,7 @@ def delete_alert_rule(db: Session, rule_id: str) -> bool:
     count = db.query(AlertRule).filter(AlertRule.id == rule_id).delete(synchronize_session="fetch")
     if count:
         db.commit()
+    invalidate_cache("alerts")
     return count > 0
 
 
@@ -92,6 +97,7 @@ def batch_delete_rules(db: Session, ids: list[str]) -> int:
     """Delete multiple alert rules."""
     count = db.query(AlertRule).filter(AlertRule.id.in_(ids)).delete(synchronize_session="fetch")
     db.commit()
+    invalidate_cache("alerts")
     return count
 
 

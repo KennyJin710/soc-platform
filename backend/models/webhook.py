@@ -1,3 +1,4 @@
+import uuid
 """WebhookConfig, WebhookDeliveryLog models."""
 
 from datetime import datetime
@@ -15,7 +16,7 @@ class WebhookConfig(Base, TimestampMixin):
         Index("idx_webhook_config_active", "is_active"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     url: Mapped[str] = mapped_column(String(2048), nullable=False)
     secret: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)  # HMAC signing key
@@ -34,8 +35,8 @@ class WebhookDeliveryLog(Base):
         Index("idx_webhook_delivery_log_created", "created_at"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    webhook_id: Mapped[int] = mapped_column(ForeignKey("webhook_config.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    webhook_id: Mapped[str] = mapped_column(ForeignKey("webhook_config.id", ondelete="CASCADE"), nullable=False)
     event_type: Mapped[str] = mapped_column(String(100), nullable=False)
     payload: Mapped[dict] = mapped_column(JSON, nullable=False)
     request_headers: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)

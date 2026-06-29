@@ -294,7 +294,7 @@ defineExpose({ open, close })
 
 .search-icon {
   font-size: 18px;
-  color: #8899aa;
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
@@ -371,7 +371,7 @@ defineExpose({ open, close })
 
 .result-item__desc {
   font-size: 12px;
-  color: #636e72;
+  color: var(--text-muted);
   margin-top: 2px;
 }
 
@@ -398,7 +398,7 @@ defineExpose({ open, close })
 
 .search-hint {
   font-size: 13px;
-  color: #636e72;
+  color: var(--text-muted);
   padding: 4px 12px;
   background: rgba(255, 255, 255, 0.04);
   border-radius: 6px;

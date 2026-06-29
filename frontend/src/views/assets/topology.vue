@@ -54,14 +54,14 @@ const loading = ref(false)
 const selectedNode = ref(null)
 
 const categories = [
-  { name: '服务器', itemStyle: { color: '#00d4ff' } },
-  { name: '数据库', itemStyle: { color: '#ffa502' } },
-  { name: '网络设备', itemStyle: { color: '#2ed573' } },
-  { name: '防火墙', itemStyle: { color: '#ff4757' } },
-  { name: '终端', itemStyle: { color: '#70a1ff' } },
+  { name: '服务器', itemStyle: { color: 'var(--color-info)' } },
+  { name: '数据库', itemStyle: { color: 'var(--color-medium)' } },
+  { name: '网络设备', itemStyle: { color: 'var(--color-success)' } },
+  { name: '防火墙', itemStyle: { color: 'var(--color-critical)' } },
+  { name: '终端', itemStyle: { color: 'var(--color-info)' } },
 ]
 
-const categoryColors = ['#00d4ff', '#ffa502', '#2ed573', '#ff4757', '#70a1ff']
+const categoryColors = ['var(--color-info)', 'var(--color-medium)', 'var(--color-success)', 'var(--color-critical)', 'var(--color-info)']
 
 const categoryNames = ['服务器', '数据库', '网络设备', '防火墙', '终端']
 
@@ -106,7 +106,7 @@ const graphOption = reactive({
   tooltip: {
     trigger: 'item',
     backgroundColor: 'rgba(10,14,39,0.9)',
-    borderColor: '#00d4ff',
+    borderColor: 'var(--color-info)',
     textStyle: { color: '#ccc' },
     formatter: (params) => {
       if (params.dataType !== 'node') return ''
@@ -220,7 +220,7 @@ function refreshGraph() {
 }
 
 .panel-title {
-  color: #00d4ff;
+  color: var(--color-info);
   font-size: 15px;
   font-weight: 600;
 }
@@ -242,7 +242,7 @@ function refreshGraph() {
 }
 
 .detail-label {
-  color: #8899aa;
+  color: var(--text-muted);
   font-size: 13px;
 }
 

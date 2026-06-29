@@ -1,0 +1,1 @@
+"""Event correlation and pattern detection module"""

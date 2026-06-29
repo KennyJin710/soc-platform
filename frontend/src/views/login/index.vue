@@ -117,7 +117,7 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #1e293b 0%, #0f172a 40%, #1e3a5f 100%);
+  background: var(--bg-base);
   position: relative;
   overflow: hidden;
 }
@@ -134,14 +134,14 @@ async function handleLogin() {
   pointer-events: none;
 }
 
-/* Gradient orb decoration */
+/* Gradient orb decoration — lavender glow */
 .login-page::after {
   content: '';
   position: absolute;
   width: 600px;
   height: 600px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.15), transparent 70%);
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.12), transparent 70%);
   top: -200px;
   right: -200px;
   pointer-events: none;
@@ -156,7 +156,7 @@ async function handleLogin() {
 
 .tech-line {
   position: absolute;
-  background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.2), transparent);
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.2), transparent);
   height: 1px;
 }
 
@@ -190,7 +190,7 @@ async function handleLogin() {
 
 .particle {
   position: absolute;
-  background: rgba(37, 99, 235, 0.5);
+  background: rgba(99, 102, 241, 0.5);
   border-radius: 50%;
   animation: float linear infinite;
 }
@@ -215,11 +215,12 @@ async function handleLogin() {
 .login-card {
   width: 420px;
   padding: 48px 40px 36px;
-  background: rgba(255, 255, 255, 0.97);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(17, 17, 25, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255,255,255,0.1);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), var(--shadow-glow);
   position: relative;
   z-index: 1;
 }
@@ -235,18 +236,18 @@ async function handleLogin() {
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  background: linear-gradient(135deg, #6366f1, #818cf8);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
   margin-bottom: 16px;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 }
 
 .login-title {
   font-size: 24px;
-  color: #1e293b;
+  color: var(--text-primary);
   text-align: center;
   margin: 0;
   font-weight: 700;
@@ -255,7 +256,7 @@ async function handleLogin() {
 
 .login-subtitle {
   text-align: center;
-  color: #64748b;
+  color: var(--text-secondary);
   margin-bottom: 36px;
   font-size: 14px;
 }
@@ -271,12 +272,12 @@ async function handleLogin() {
 
 .login-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
 }
 
 .login-footer {
   text-align: center;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 12px;
   margin-top: 24px;
 }

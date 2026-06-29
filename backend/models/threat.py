@@ -1,3 +1,4 @@
+import uuid
 """ThreatSource, ThreatFeed, IOC, AlertThreatIntel models."""
 
 from datetime import datetime
@@ -12,7 +13,7 @@ from models.base import Base, TimestampMixin
 class ThreatSource(Base, TimestampMixin):
     __tablename__ = "threat_sources"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(256), unique=True, nullable=False)
     display_name: Mapped[str] = mapped_column(String(256), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -32,9 +33,9 @@ class ThreatSource(Base, TimestampMixin):
 class ThreatFeed(Base, TimestampMixin):
     __tablename__ = "threat_feeds"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(256), nullable=False)
-    source_id: Mapped[int] = mapped_column(ForeignKey("threat_sources.id", ondelete="CASCADE"), nullable=False)
+    source_id: Mapped[str] = mapped_column(ForeignKey("threat_sources.id", ondelete="CASCADE"), nullable=False)
     feed_type: Mapped[str] = mapped_column(String(32), default="api")
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     config: Mapped[dict] = mapped_column(JSON, default=dict)
@@ -56,7 +57,7 @@ class IOC(Base, TimestampMixin):
         Index("idx_iocs_type", "ioc_type"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     value: Mapped[str] = mapped_column(String(512), nullable=False)
     ioc_type: Mapped[str] = mapped_column(String(32), nullable=False)
     source_id: Mapped[Optional[int]] = mapped_column(ForeignKey("threat_sources.id"), nullable=True)
@@ -80,11 +81,11 @@ class IOC(Base, TimestampMixin):
 
 
 class AlertThreatIntel(Base, TimestampMixin):
-    __tablename__ = "alert_threat_intel_v2"
+    __tablename__ = "alert_threat_intel"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    alert_id: Mapped[int] = mapped_column(ForeignKey("alerts_v2.id", ondelete="CASCADE"), nullable=False)
-    threat_intel_id: Mapped[int] = mapped_column(ForeignKey("threat_intel_v2.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    alert_id: Mapped[str] = mapped_column(ForeignKey("alerts.id", ondelete="CASCADE"), nullable=False)
+    threat_intel_id: Mapped[str] = mapped_column(ForeignKey("threat_intel.id", ondelete="CASCADE"), nullable=False)
     ioc_id: Mapped[Optional[int]] = mapped_column(nullable=True)
     match_type: Mapped[str] = mapped_column(String(32), default="exact")
     match_confidence: Mapped[float] = mapped_column(Float, default=0.0)

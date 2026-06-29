@@ -1,0 +1,29 @@
+# SOC Platform - Production Deployment Checklist
+#
+# Files that are bind-mounted into containers (not built into images).
+# These files must exist on the production host AFTER code sync.
+#
+# Deployment flow:
+# 1. rsync syncs code (preserves these files)
+# 2. docker compose build (only builds images)
+# 3. docker compose up -d (restarts with bind mounts)
+#
+# ⚠️ If a bind-mount file was modified via docker cp on production,
+#    rsync --delete WILL overwrite it with the repo version.
+#    Always check production-only changes before deploying.
+
+## Backend bind mounts (soc-backend container)
+./backend/routers/
+./backend/main.py
+./backend/models/models.py
+./backend/services/search.py
+./backend/services/scan_tasks.py
+./backend/services/report_engine.py
+./backend/templates/
+
+## Frontend bind mounts (soc-frontend container)
+./frontend/nginx.conf
+
+## Config files
+./deploy/mysql/my.cnf
+.env

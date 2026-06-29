@@ -1,41 +1,56 @@
 /* ============================================================
-   SOC Platform Design Token — 深海蓝科技风
-   所有颜色/间距/圆角/阴影统一在此定义
+   SOC Platform Design Tokens — Linear × Sentry
+   Background: #0a0a0f (near-black)
+   Accent:    #6366f1 (lavender indigo)
+   Severity:  5-level semantic palette inspired by Sentry
    ============================================================ */
 
 :root {
-  /* ── 背景层级 ── */
-  --bg-base:       #0b1120;
-  --bg-surface:    #111827;
-  --bg-elevated:   #1e293b;
-  --bg-overlay:    #283548;
-  --bg-hover:      rgba(56, 189, 248, 0.06);
-  --bg-active:     rgba(56, 189, 248, 0.10);
+  /* ── Backgrounds ── */
+  --bg-base:       #0a0a0f;
+  --bg-surface:    #111119;
+  --bg-elevated:   #1a1a24;
+  --bg-overlay:    #222230;
+  --bg-hover:      rgba(99, 102, 241, 0.06);
+  --bg-active:     rgba(99, 102, 241, 0.10);
 
-  /* ── 边框 ── */
-  --border-primary: rgba(56, 189, 248, 0.12);
-  --border-subtle:  rgba(148, 163, 184, 0.08);
-  --border-hover:   rgba(56, 189, 248, 0.25);
+  /* ── Borders ── */
+  --border-default: rgba(255, 255, 255, 0.08);
+  --border-subtle:  rgba(255, 255, 255, 0.05);
+  --border-hover:   rgba(99, 102, 241, 0.25);
 
-  /* ── 文字 ── */
-  --text-primary:   #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted:     #64748b;
-  --text-accent:    #38bdf8;
+  /* ── Text ── */
+  --text-primary:   #ededef;
+  --text-secondary: #8b8b98;
+  --text-muted:     #5c5c66;
+  --text-accent:    #a5a6f6;
 
-  /* ── 语义色 ── */
-  --color-primary:   #38bdf8;
-  --color-primary-dim: rgba(56, 189, 248, 0.15);
-  --color-success:   #34d399;
-  --color-success-dim: rgba(52, 211, 153, 0.15);
-  --color-warning:   #fbbf24;
-  --color-warning-dim: rgba(251, 191, 36, 0.15);
-  --color-danger:    #f87171;
-  --color-danger-dim:  rgba(248, 113, 113, 0.15);
-  --color-info:      #a78bfa;
-  --color-info-dim:    rgba(167, 139, 250, 0.15);
+  /* ── Primary (lavender indigo) ── */
+  --color-primary:         #6366f1;
+  --color-primary-hover:   #818cf8;
+  --color-primary-dim:     rgba(99, 102, 241, 0.15);
 
-  /* ── 间距 ── */
+  /* ── 5-Level Severity (Sentry-inspired) ── */
+  --color-critical:         #ef4444;
+  --color-critical-dim:     rgba(239, 68, 68, 0.12);
+  --color-high:             #f97316;
+  --color-high-dim:         rgba(249, 115, 22, 0.12);
+  --color-medium:           #eab308;
+  --color-medium-dim:       rgba(234, 179, 8, 0.12);
+  --color-low:              #22c55e;
+  --color-low-dim:          rgba(34, 197, 94, 0.12);
+  --color-info:             #6366f1;
+  --color-info-dim:         rgba(99, 102, 241, 0.12);
+
+  /* ── Semantic aliases (backward compat) ── */
+  --color-success:   #22c55e;
+  --color-success-dim: rgba(34, 197, 94, 0.12);
+  --color-warning:   #eab308;
+  --color-warning-dim: rgba(234, 179, 8, 0.12);
+  --color-danger:    #ef4444;
+  --color-danger-dim: rgba(239, 68, 68, 0.12);
+
+  /* ── Spacing ── */
   --space-1:  4px;
   --space-2:  8px;
   --space-3:  12px;
@@ -46,85 +61,81 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* ── 圆角 ── */
+  /* ── Radius ── */
   --radius-sm:  6px;
   --radius-md:  10px;
   --radius-lg:  16px;
   --radius-xl:  24px;
   --radius-full: 9999px;
 
-  /* ── 阴影 ── */
-  --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg:  0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 20px rgba(56, 189, 248, 0.06);
-  --shadow-glow-strong: 0 0 40px rgba(56, 189, 248, 0.10);
+  /* ── Shadows ── */
+  --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:  0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.06);
+  --shadow-glow-strong: 0 0 40px rgba(99, 102, 241, 0.10);
 
-  /* ── 过渡 ── */
+  /* ── Transitions ── */
   --transition-fast:   150ms ease;
   --transition-normal: 250ms ease;
   --transition-slow:   400ms ease;
 
-  /* ── 侧边栏 ── */
-  --sidebar-width:    240px;
+  /* ── Layout ── */
+  --sidebar-width:     240px;
   --sidebar-collapsed: 64px;
-  --header-height:    56px;
+  --header-height:     56px;
 
-  /* ── 字体 ── */
-  --font-family: 'Inter', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  /* ── Typography ── */
+  --font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 }
 
 /* ============================================================
-   Element Plus 深色主题覆盖
+   Element Plus Dark Theme Override
    ============================================================ */
 html.dark {
-  --el-bg-color:           var(--bg-surface);
-  --el-bg-color-overlay:   var(--bg-elevated);
-  --el-bg-color-page:      var(--bg-base);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-text-color-secondary: var(--text-muted);
+  --el-bg-color:               var(--bg-surface);
+  --el-bg-color-overlay:       var(--bg-elevated);
+  --el-bg-color-page:          var(--bg-base);
+  --el-text-color-primary:     var(--text-primary);
+  --el-text-color-regular:     var(--text-secondary);
+  --el-text-color-secondary:   var(--text-muted);
   --el-text-color-placeholder: var(--text-muted);
-  --el-border-color:       var(--border-primary);
-  --el-border-color-light: var(--border-subtle);
-  --el-border-color-lighter: var(--border-subtle);
-  --el-fill-color:         var(--bg-overlay);
-  --el-fill-color-light:   var(--bg-elevated);
-  --el-fill-color-blank:   var(--bg-surface);
-  --el-color-primary:      var(--color-primary);
-  --el-color-success:      var(--color-success);
-  --el-color-warning:      var(--color-warning);
-  --el-color-danger:       var(--color-danger);
-  --el-color-info:         var(--color-info);
-  --el-mask-color:         rgba(0, 0, 0, 0.7);
-  --el-menu-bg-color:      var(--bg-surface);
-  --el-menu-hover-bg-color: var(--bg-hover);
-  --el-menu-active-color:  var(--color-primary);
-  --el-menu-text-color:    var(--text-secondary);
-  --el-menu-active-bg-color: var(--bg-active);
-  --el-card-bg-color:      var(--bg-elevated);
-  --el-table-bg-color:     var(--bg-surface);
-  --el-table-tr-bg-color:  var(--bg-surface);
-  --el-table-header-bg-color: var(--bg-overlay);
+  --el-border-color:           var(--border-default);
+  --el-border-color-light:     var(--border-subtle);
+  --el-border-color-lighter:   var(--border-subtle);
+  --el-fill-color:             var(--bg-overlay);
+  --el-fill-color-light:       var(--bg-elevated);
+  --el-fill-color-blank:       var(--bg-surface);
+  --el-color-primary:          var(--color-primary);
+  --el-color-success:          var(--color-success);
+  --el-color-warning:          var(--color-warning);
+  --el-color-danger:           var(--color-danger);
+  --el-color-info:             var(--color-info);
+  --el-mask-color:              rgba(0, 0, 0, 0.7);
+  --el-menu-bg-color:          var(--bg-surface);
+  --el-menu-hover-bg-color:    var(--bg-hover);
+  --el-menu-active-color:      var(--color-primary);
+  --el-menu-text-color:        var(--text-secondary);
+  --el-menu-active-bg-color:    var(--bg-active);
+  --el-card-bg-color:          var(--bg-elevated);
+  --el-table-bg-color:         var(--bg-surface);
+  --el-table-tr-bg-color:      var(--bg-surface);
+  --el-table-header-bg-color:  var(--bg-overlay);
   --el-table-row-hover-bg-color: var(--bg-hover);
-  --el-table-border-color: var(--border-subtle);
-  --el-dialog-bg-color:    var(--bg-elevated);
-  --el-input-bg-color:     var(--bg-overlay);
-  --el-tag-bg-color:       var(--bg-overlay);
-  --el-disabled-bg-color:  var(--bg-overlay);
-  --el-disabled-text-color: var(--text-muted);
-  --el-disabled-border-color: var(--border-subtle);
+  --el-table-border-color:     var(--border-subtle);
+  --el-dialog-bg-color:       var(--bg-elevated);
+  --el-input-bg-color:         var(--bg-overlay);
+  --el-tag-bg-color:           var(--bg-overlay);
+  --el-disabled-bg-color:      var(--bg-overlay);
+  --el-disabled-text-color:    var(--text-muted);
+  --el-disabled-border-color:  var(--border-subtle);
 }
 
 /* ============================================================
-   全局基础样式
+   Global Base Styles
    ============================================================ */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -136,55 +147,34 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 滚动条 */
+/* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.35);
-}
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
 
-/* 选中文字 */
-::selection {
-  background: rgba(56, 189, 248, 0.3);
-  color: #fff;
-}
+/* Selection */
+::selection { background: rgba(99,102,241,0.3); color: #fff; }
 
-/* 链接 */
-a {
-  color: var(--color-primary);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-a:hover { color: #7dd3fc; }
+/* Links */
+a { color: var(--color-primary); text-decoration: none; transition: color var(--transition-fast); }
+a:hover { color: var(--color-primary-hover); }
 
 /* ============================================================
-   页面切换过渡动画
+   Page Transitions
    ============================================================ */
-.fade-slide-enter-active,
-.fade-slide-leave-active {
+.fade-slide-enter-active, .fade-slide-leave-active {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
-.fade-slide-enter-from {
-  opacity: 0;
-  transform: translateY(8px);
-}
-.fade-slide-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
+.fade-slide-enter-from { opacity: 0; transform: translateY(8px); }
+.fade-slide-leave-to { opacity: 0; transform: translateY(-4px); }
 
 /* ============================================================
-   通用工具类
+   Utility Classes
    ============================================================ */
-
-/* 卡片基础样式 */
 .soc-card {
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
 }
@@ -193,39 +183,35 @@ a:hover { color: #7dd3fc; }
   box-shadow: var(--shadow-glow);
 }
 
-/* 文字截断 */
-.text-ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.text-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 语义标签颜色映射 */
-.severity-critical { color: var(--color-danger); }
-.severity-high     { color: var(--color-warning); }
-.severity-medium   { color: var(--color-primary); }
-.severity-low      { color: var(--color-success); }
+/* Severity semantic tags */
+.severity-critical { color: var(--color-critical); }
+.severity-high     { color: var(--color-high); }
+.severity-medium   { color: var(--color-medium); }
+.severity-low      { color: var(--color-low); }
 .severity-info     { color: var(--color-info); }
 
-/* 发光点 */
+/* Severity dimmed backgrounds */
+.severity-critical-bg { background: var(--color-critical-dim); }
+.severity-high-bg     { background: var(--color-high-dim); }
+.severity-medium-bg   { background: var(--color-medium-dim); }
+.severity-low-bg      { background: var(--color-low-dim); }
+.severity-info-bg      { background: var(--color-info-dim); }
+
+/* Glow dots */
 .glow-dot {
-  display: inline-block;
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  animation: glow-pulse 2s ease-in-out infinite;
+  display: inline-block; width: 8px; height: 8px;
+  border-radius: 50%; animation: glow-pulse 2s ease-in-out infinite;
 }
 .glow-dot.online  { background: var(--color-success); box-shadow: 0 0 6px var(--color-success); }
 .glow-dot.offline { background: var(--color-danger); box-shadow: 0 0 6px var(--color-danger); }
 
-@keyframes glow-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
+@keyframes glow-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-/* 渐变装饰线 */
+/* Gradient decoration line */
 .gradient-line {
   height: 2px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-info), transparent);
-  border: none;
-  border-radius: 1px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-hover), transparent);
+  border: none; border-radius: 1px;
 }

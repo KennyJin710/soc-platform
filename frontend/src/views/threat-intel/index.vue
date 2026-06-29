@@ -317,12 +317,12 @@ function confirmImportIOC() {
 .page-container { padding: 20px; }
 .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
 .page-title h2 { margin: 0; font-size: 20px; color: #e0e6ed; }
-.page-subtitle { color: #8899aa; font-size: 13px; margin-left: 12px; }
+.page-subtitle { color: var(--text-muted); font-size: 13px; margin-left: 12px; }
 .page-header__actions { display: flex; gap: 8px; }
 
 .filter-bar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 
-:deep(.el-tabs__item) { color: #8899aa; }
-:deep(.el-tabs__item.is-active) { color: #00d4ff; }
-:deep(.el-tabs__active-bar) { background-color: #00d4ff; }
+:deep(.el-tabs__item) { color: var(--text-muted); }
+:deep(.el-tabs__item.is-active) { color: var(--color-info); }
+:deep(.el-tabs__active-bar) { background-color: var(--color-info); }
 </style>

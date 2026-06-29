@@ -9,7 +9,7 @@
             <path d="M10 16l4 4 8-8" stroke="url(#logo-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             <defs>
               <linearGradient id="logo-grad" x1="2" y1="2" x2="30" y2="30">
-                <stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/>
+                <stop stop-color="var(--color-primary)"/><stop offset="1" stop-color="var(--color-primary-hover)"/>
               </linearGradient>
             </defs>
           </svg>
@@ -282,7 +282,7 @@ function toggleFullscreen() {
 .logo-text {
   font-size: 18px;
   font-weight: 700;
-  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -432,7 +432,7 @@ function toggleFullscreen() {
 }
 
 .user-avatar {
-  background: linear-gradient(135deg, #38bdf8, #a78bfa) !important;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)) !important;
   color: #fff !important;
   font-size: 13px;
   font-weight: 600;

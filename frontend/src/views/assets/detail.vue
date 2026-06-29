@@ -168,7 +168,7 @@ const activeTab = ref('vulns')
 const isOnline = ref(true)
 
 const statusLabelMap = { pending: '待确认', active: '活跃', offline: '离线', archived: '归档' }
-const statusColorMap = { pending: '#ffa502', active: '#2ed573', offline: '#95a5a6', archived: '#636e72' }
+const statusColorMap = { pending: 'var(--color-medium)', active: 'var(--color-success)', offline: 'var(--text-muted)', archived: 'var(--text-muted)' }
 const typeTagMap = {
   server: { label: '服务器', type: '' },
   network: { label: '网络设备', type: 'success' },
@@ -179,7 +179,7 @@ const typeTagMap = {
 }
 const envLabelMap = { production: '生产', staging: '预发布', test: '测试', development: '开发' }
 const severityLabelMap = { critical: '严重', high: '高危', medium: '中危', low: '低危', info: '信息' }
-const severityColorMap = { critical: '#ff4757', high: '#ff6348', medium: '#ffa502', low: '#2ed573', info: '#70a1ff' }
+const severityColorMap = { critical: 'var(--color-critical)', high: 'var(--color-critical)', medium: 'var(--color-medium)', low: 'var(--color-success)', info: 'var(--color-info)' }
 const vulnStatusMap = {
   open: { label: '未修复', type: 'danger' },
   fixing: { label: '修复中', type: 'warning' },
@@ -191,7 +191,7 @@ const scanStatusMap = {
   running: { label: '进行中', type: 'primary' },
   failed: { label: '失败', type: 'danger' },
 }
-const changeColorMap = { 创建: '#2ed573', 修改: '#00d4ff', 删除: '#ff4757', 扫描: '#ffa502' }
+const changeColorMap = { 创建: 'var(--color-success)', 修改: 'var(--color-info)', 删除: 'var(--color-critical)', 扫描: 'var(--color-medium)' }
 
 // Mock sub-data
 const vulnList = ref([
@@ -247,7 +247,7 @@ async function fetchAsset() {
 }
 
 function handleEdit() {
-  ElMessage.info('跳转到编辑页面（开发中）')
+  router.push(`/assets/${asset.value.id}?edit=true`)
 }
 
 async function handleDelete() {

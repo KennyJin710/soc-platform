@@ -18,19 +18,20 @@ const props = defineProps({
   data: { type: Array, default: () => [] },
 })
 
-const colors = ['#ff4757', '#ffa502', '#f0c040', '#3b82f6', '#00ff88']
+// 5-level severity palette (Sentry-inspired)
+const colors = ['var(--color-critical)', 'var(--color-high)', 'var(--color-medium)', 'var(--color-success)', '#6366f1']
 const levels = ['严重', '高危', '中危', '低危', '信息']
 
 const chartOption = computed(() => ({
   tooltip: { trigger: 'item' },
-  legend: { bottom: 0, textStyle: { color: '#8899aa' } },
+  legend: { bottom: 0, textStyle: { color: '#8b8b98' } },
   series: [{
     type: 'pie',
     radius: ['40%', '70%'],
     avoidLabelOverlap: false,
-    itemStyle: { borderRadius: 6, borderColor: '#0a1929', borderWidth: 2 },
+    itemStyle: { borderRadius: 6, borderColor: '#0a0a0f', borderWidth: 2 },
     label: { show: false },
-    emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold', color: '#e0e6ed' } },
+    emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold', color: '#ededef' } },
     data: levels.map((name, i) => ({
       name,
       value: props.data[i] ?? 0,

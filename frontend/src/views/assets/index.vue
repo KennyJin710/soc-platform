@@ -101,7 +101,7 @@
         <el-table-column prop="os" label="操作系统" min-width="130" show-overflow-tooltip />
         <el-table-column prop="is_online" label="在线" width="70" align="center">
           <template #default="{ row }">
-            <el-icon :color="row.is_online ? '#2ed573' : '#95a5a6'" :size="16">
+            <el-icon :color="row.is_online ? 'var(--color-success)' : 'var(--text-muted)'" :size="16">
               <CircleCheckFilled v-if="row.is_online" />
               <CircleCloseFilled v-else />
             </el-icon>
@@ -234,7 +234,7 @@ const typeTagMap = {
 }
 
 const statusLabelMap = { pending: '待确认', active: '活跃', offline: '离线', archived: '归档' }
-const statusColorMap = { pending: '#ffa502', active: '#2ed573', offline: '#95a5a6', archived: '#636e72' }
+const statusColorMap = { pending: 'var(--color-medium)', active: 'var(--color-success)', offline: 'var(--text-muted)', archived: 'var(--text-muted)' }
 const envLabelMap = { production: '生产', staging: '预发布', test: '测试', development: '开发' }
 
 // Dialog

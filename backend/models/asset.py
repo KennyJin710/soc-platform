@@ -1,3 +1,4 @@
+import uuid
 """Asset, AssetTag, AssetGroup, AssetGroupMember models."""
 
 from datetime import datetime
@@ -10,7 +11,7 @@ from models.base import Base, TimestampMixin
 
 
 class Asset(Base, TimestampMixin):
-    __tablename__ = "assets_v2"
+    __tablename__ = "assets"
     __table_args__ = (
         Index("idx_assets_v2_ip", "ip", unique=True),
         Index("idx_assets_v2_hostname", "hostname"),
@@ -19,7 +20,7 @@ class Asset(Base, TimestampMixin):
         Index("idx_assets_v2_type_status", "asset_type", "status"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     ip: Mapped[str] = mapped_column(String(45), nullable=False)
     hostname: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     mac_address: Mapped[Optional[str]] = mapped_column(String(17), nullable=True)
@@ -51,6 +52,15 @@ class Asset(Base, TimestampMixin):
         default="manual",
     )
 
+
+    # v1 compatibility fields (columns exist in DB)
+    ip_address: Mapped[str] = mapped_column("ip_address", String(45), nullable=False, index=True)
+    name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    os: Mapped[Optional[str]] = mapped_column("os", String(128), nullable=True)
+    os_info: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+    device_type: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    vendor: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    fingerprint: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     # relationships
     tags: Mapped[list["AssetTag"]] = relationship(back_populates="asset", cascade="all, delete-orphan")
 
@@ -61,8 +71,8 @@ class AssetTag(Base):
         Index("idx_asset_tags_unique", "asset_id", "tag", unique=True),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    asset_id: Mapped[int] = mapped_column(ForeignKey("assets_v2.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"), nullable=False)
     tag: Mapped[str] = mapped_column(String(100), nullable=False)
     created_at: Mapped[datetime] = mapped_column(default=lambda: __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=8))))
 
@@ -75,7 +85,7 @@ class AssetGroup(Base, TimestampMixin):
         Index("idx_asset_groups_name", "name"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     criteria: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
@@ -87,7 +97,7 @@ class AssetGroup(Base, TimestampMixin):
 class AssetGroupMember(Base):
     __tablename__ = "asset_group_members"
 
-    group_id: Mapped[int] = mapped_column(ForeignKey("asset_groups.id", ondelete="CASCADE"), primary_key=True)
-    asset_id: Mapped[int] = mapped_column(ForeignKey("assets_v2.id", ondelete="CASCADE"), primary_key=True)
+    group_id: Mapped[str] = mapped_column(String(36), ForeignKey("asset_groups.id", ondelete="CASCADE"), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(String(36), ForeignKey("assets.id", ondelete="CASCADE"), primary_key=True)
 
     group: Mapped["AssetGroup"] = relationship(back_populates="members")

@@ -106,10 +106,10 @@
         <el-table-column prop="sla_days" label="SLA" width="100" align="center">
           <template #default="{ row }">
             <span v-if="row.sla_days === null">—</span>
-            <span v-else-if="row.sla_days <= 0" style="color:#ff4757;font-weight:600">
+            <span v-else-if="row.sla_days <= 0" style="color:var(--color-critical);font-weight:600">
               超期 {{ Math.abs(row.sla_days) }} 天
             </span>
-            <span v-else style="color:#2ed573">
+            <span v-else style="color:var(--color-success)">
               剩余 {{ row.sla_days }} 天
             </span>
           </template>
@@ -129,7 +129,7 @@
                     :key="s.value"
                     :command="'status:' + s.value"
                   >{{ s.label }}</el-dropdown-item>
-                  <el-dropdown-item command="delete" divided style="color:#ff4757">删除</el-dropdown-item>
+                  <el-dropdown-item command="delete" divided style="color:var(--color-critical)">删除</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -268,8 +268,8 @@
           <el-descriptions-item label="影响版本">{{ detailData.affected_version }}</el-descriptions-item>
           <el-descriptions-item label="业务影响">{{ businessImpactMap[detailData.business_impact] || detailData.business_impact }}</el-descriptions-item>
           <el-descriptions-item label="SLA">
-            <span v-if="detailData.sla_days <= 0" style="color:#ff4757">超期 {{ Math.abs(detailData.sla_days) }} 天</span>
-            <span v-else style="color:#2ed573">剩余 {{ detailData.sla_days }} 天</span>
+            <span v-if="detailData.sla_days <= 0" style="color:var(--color-critical)">超期 {{ Math.abs(detailData.sla_days) }} 天</span>
+            <span v-else style="color:var(--color-success)">剩余 {{ detailData.sla_days }} 天</span>
           </el-descriptions-item>
           <el-descriptions-item label="标题" :span="2">{{ detailData.title }}</el-descriptions-item>
           <el-descriptions-item label="描述" :span="2">{{ detailData.description }}</el-descriptions-item>
@@ -331,7 +331,7 @@ const statusOptions = [
   { value: 'closed', label: '已关闭 (Closed)' },
 ]
 
-const severityColorMap = { critical: '#ef4444', high: '#f97316', medium: '#f59e0b', low: '#10b981', info: '#3b82f6' }
+const severityColorMap = { critical: 'var(--color-critical)', high: 'var(--color-high)', medium: 'var(--color-medium)', low: 'var(--color-success)', info: 'var(--color-info)' }
 const severityLabelMap = { critical: '严重', high: '高危', medium: '中危', low: '低危', info: '信息' }
 const statusLabelMap = {
   discovered: '已发现', confirmed: '已确认', fixing: '修复中',
@@ -380,10 +380,10 @@ const searchForm = reactive({ keyword: '', severity: '', status: '', asset: '' }
 const pagination = reactive({ page: 1, size: 20, total: 0 })
 
 const statsCards = ref([
-  { severity: 'critical', label: '严重', count: 0, change: 0, color: '#ef4444' },
-  { severity: 'high', label: '高危', count: 0, change: 0, color: '#f97316' },
-  { severity: 'medium', label: '中危', count: 0, change: 0, color: '#f59e0b' },
-  { severity: 'low', label: '低危', count: 0, change: 0, color: '#10b981' },
+  { severity: 'critical', label: '严重', count: 0, change: 0, color: 'var(--color-critical)' },
+  { severity: 'high', label: '高危', count: 0, change: 0, color: 'var(--color-high)' },
+  { severity: 'medium', label: '中危', count: 0, change: 0, color: 'var(--color-medium)' },
+  { severity: 'low', label: '低危', count: 0, change: 0, color: 'var(--color-success)' },
 ])
 
 // --- Create/Edit Dialog ---
@@ -464,10 +464,10 @@ function updateStats() {
   const map = { critical: 0, high: 0, medium: 0, low: 0 }
   all.forEach(v => { if (map[v.severity] !== undefined) map[v.severity]++ })
   statsCards.value = [
-    { severity: 'critical', label: '严重', count: map.critical, change: 1, color: '#ef4444' },
-    { severity: 'high', label: '高危', count: map.high, change: 0, color: '#f97316' },
-    { severity: 'medium', label: '中危', count: map.medium, change: -1, color: '#f59e0b' },
-    { severity: 'low', label: '低危', count: map.low, change: 0, color: '#10b981' },
+    { severity: 'critical', label: '严重', count: map.critical, change: 1, color: 'var(--color-critical)' },
+    { severity: 'high', label: '高危', count: map.high, change: 0, color: 'var(--color-high)' },
+    { severity: 'medium', label: '中危', count: map.medium, change: -1, color: 'var(--color-medium)' },
+    { severity: 'low', label: '低危', count: map.low, change: 0, color: 'var(--color-success)' },
   ]
 }
 
@@ -660,8 +660,8 @@ onMounted(() => {
 .stat-card__change {
   font-size: 12px; color: var(--text-muted); margin-top: 6px;
 }
-.stat-card__change.up { color: #ef4444; }
-.stat-card__change.down { color: #10b981; }
+.stat-card__change.up { color: var(--color-critical); }
+.stat-card__change.down { color: var(--color-success); }
 
 .search-bar { margin-bottom: 16px; }
 .search-bar :deep(.el-form-item) { margin-bottom: 0; }

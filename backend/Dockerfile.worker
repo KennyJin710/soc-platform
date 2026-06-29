@@ -36,4 +36,4 @@ COPY backend/ .
 ENV NUCLEI_TEMPLATES_PATH=/root/nuclei-templates
 
 CMD ["celery", "-A", "tasks.celery_app", "worker", "--loglevel=info", \
-     "--concurrency=8", "--max-tasks-per-child=20"]
+     "--concurrency=8", "--max-tasks-per-child=10", "--max-memory-per-child=400000"]

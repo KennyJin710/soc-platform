@@ -42,6 +42,17 @@ class User(Base, TimestampMixin):
     # relationships
     api_tokens: Mapped[list["ApiToken"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
+    # V1 backward-compat: failed_login -> login_failed_count
+    @property
+    def failed_login(self):
+        return self.login_failed_count
+
+    @failed_login.setter
+    def failed_login(self, value):
+        self.login_failed_count = value
+
+    # V1 backward-compat property aliases
+
 
 class ApiToken(Base, TimestampMixin):
     __tablename__ = "api_tokens"

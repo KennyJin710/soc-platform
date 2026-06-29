@@ -1,3 +1,4 @@
+import uuid
 """CorrelationRule, CorrelationResult, EventAggregation, AggregationRule, AggregationResult models."""
 
 from datetime import datetime
@@ -10,12 +11,12 @@ from models.base import Base, TimestampMixin
 
 
 class CorrelationRule(Base, TimestampMixin):
-    __tablename__ = "correlation_rules_v2"
+    __tablename__ = "correlation_rules"
     __table_args__ = (
         Index("idx_corr_rules_v2_active", "is_active"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(256), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     rule_type: Mapped[str] = mapped_column(String(32), default="asset_vuln")
@@ -26,20 +27,20 @@ class CorrelationRule(Base, TimestampMixin):
 
 
 class CorrelationResult(Base):
-    __tablename__ = "correlation_results_v2"
+    __tablename__ = "correlation_results"
     __table_args__ = (
         Index("idx_corr_results_v2_source", "source_type", "source_id"),
         Index("idx_corr_results_v2_target", "target_type", "target_id"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     source_type: Mapped[str] = mapped_column(String(32), nullable=False)
-    source_id: Mapped[int] = mapped_column(nullable=False)
+    source_id: Mapped[str] = mapped_column(nullable=False)
     target_type: Mapped[str] = mapped_column(String(32), nullable=False)
-    target_id: Mapped[int] = mapped_column(nullable=False)
+    target_id: Mapped[str] = mapped_column(nullable=False)
     correlation_score: Mapped[float] = mapped_column(Float, default=0.0)
     correlation_type: Mapped[str] = mapped_column(String(32), default="rule")
-    rule_id: Mapped[Optional[int]] = mapped_column(ForeignKey("aggregation_rules_v2.id", ondelete="SET NULL"), nullable=True)
+    rule_id: Mapped[Optional[int]] = mapped_column(ForeignKey("aggregation_rules.id", ondelete="SET NULL"), nullable=True)
     shared_attributes: Mapped[dict] = mapped_column(JSON, default=list)
     temporal_score: Mapped[float] = mapped_column(Float, default=0.0)
     extra_data: Mapped[dict] = mapped_column(JSON, default=dict)
@@ -48,13 +49,13 @@ class CorrelationResult(Base):
 
 class EventAggregation(Base, TimestampMixin):
     """事件聚合 — 将多个相关告警聚合为一个安全事件。"""
-    __tablename__ = "event_aggregations_v2"
+    __tablename__ = "event_aggregations"
     __table_args__ = (
         Index("idx_event_agg_v2_type", "aggregation_type"),
         Index("idx_event_agg_v2_status", "status"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     title: Mapped[str] = mapped_column(String(512), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     aggregation_type: Mapped[str] = mapped_column(
@@ -74,7 +75,7 @@ class EventAggregation(Base, TimestampMixin):
     status: Mapped[str] = mapped_column(String(16), default="active")
     related_threat_intel: Mapped[dict] = mapped_column(JSON, default=list)
     extra_data: Mapped[dict] = mapped_column(JSON, default=dict)
-    rule_id: Mapped[Optional[int]] = mapped_column(ForeignKey("aggregation_rules_v2.id", ondelete="SET NULL"), nullable=True)
+    rule_id: Mapped[Optional[int]] = mapped_column(ForeignKey("aggregation_rules.id", ondelete="SET NULL"), nullable=True)
     created_by: Mapped[Optional[int]] = mapped_column(nullable=True)
     acknowledged_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
     resolved_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
@@ -87,12 +88,12 @@ class EventAggregation(Base, TimestampMixin):
 
 class AggregationRule(Base, TimestampMixin):
     """聚合规则 — 定义告警聚合条件和策略。"""
-    __tablename__ = "aggregation_rules_v2"
+    __tablename__ = "aggregation_rules"
     __table_args__ = (
         Index("idx_agg_rules_v2_active", "is_active"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(256), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     aggregation_type: Mapped[str] = mapped_column(String(32), nullable=False)
@@ -114,16 +115,16 @@ class AggregationRule(Base, TimestampMixin):
 
 class AggregationResult(Base):
     """聚合结果 — 记录每次聚合执行的结果。"""
-    __tablename__ = "aggregation_results_v2"
+    __tablename__ = "aggregation_results"
     __table_args__ = (
         Index("idx_agg_results_v2_agg", "aggregation_id"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    aggregation_id: Mapped[int] = mapped_column(
-        ForeignKey("event_aggregations_v2.id", ondelete="CASCADE"), nullable=False,
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    aggregation_id: Mapped[str] = mapped_column(
+        ForeignKey("event_aggregations.id", ondelete="CASCADE"), nullable=False,
     )
-    rule_id: Mapped[Optional[int]] = mapped_column(ForeignKey("aggregation_rules_v2.id", ondelete="SET NULL"), nullable=True)
+    rule_id: Mapped[Optional[int]] = mapped_column(ForeignKey("aggregation_rules.id", ondelete="SET NULL"), nullable=True)
     result_data: Mapped[dict] = mapped_column(JSON, default=dict)
     processed_alerts: Mapped[dict] = mapped_column(JSON, default=list)
     merged_alerts: Mapped[dict] = mapped_column(JSON, default=list)

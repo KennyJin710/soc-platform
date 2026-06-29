@@ -32,8 +32,8 @@ const formattedValue = computed(() => {
 
 <style scoped>
 .stat-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 20px;
   transition: all 0.3s;

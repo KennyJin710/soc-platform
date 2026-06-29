@@ -1,34 +1,36 @@
+import uuid
 """AlertRule, Notification models."""
 
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import String, Boolean, Enum, JSON, ForeignKey, Index, Text
+from sqlalchemy import String, Boolean, Enum, JSON, ForeignKey, Index, Text, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
-from models.base import Base, TimestampMixin
+from models.base import Base
 
 
-import uuid
-
-
-class AlertRule(Base, TimestampMixin):
-    __tablename__ = "alert_rules_v2"
+class AlertRule(Base):  # NOTE: alert_rules table has NO updated_at column, do NOT use TimestampMixin
+    __tablename__ = "alert_rules"
     __table_args__ = (
-        Index("idx_alert_rules_v2_type_active", "rule_type", "is_active"),
+        Index("idx_alert_rules_v2_enabled", "enabled"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    rule_type: Mapped[str] = mapped_column(
-        Enum("vuln_severity", "sla_breach", "scan_failure", "asset_change", "custom", name="alert_rule_type_v2"),
-        nullable=False,
+    condition: Mapped[dict] = mapped_column(JSON, nullable=False)
+    severity: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    channel: Mapped[str] = mapped_column(String(32), nullable=False)
+    channel_config: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    cooldown_minutes: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        default=lambda: __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=8))),
     )
-    conditions: Mapped[dict] = mapped_column(JSON, nullable=False)
-    actions: Mapped[dict] = mapped_column(JSON, nullable=False)
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+
+    # TODO(v2): Removed fields not in DB — add via Alembic migration when needed:
+    # description, rule_type, conditions (replaced by condition), actions,
+    # is_active (replaced by enabled), created_by, updated_at
 
 
 class Notification(Base):

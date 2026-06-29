@@ -164,7 +164,7 @@ export default {
         grid: { left: 120, right: 60, top: 10, bottom: 80 },
         xAxis: { type: 'category', data: xData, axisLabel: { color: '#5a7a9a', fontSize: 10, rotate: 45 }, splitArea: { show: false } },
         yAxis: { type: 'category', data: yData, axisLabel: { color: '#5a7a9a', fontSize: 9 }, splitArea: { show: false } },
-        visualMap: { min: 0, max: 5, calculable: true, orient: 'horizontal', left: 'center', bottom: 0, text: ['高', '低'], textStyle: { color: '#5a7a9a' }, inRange: { color: ['#0d1b30', '#1a3a5c', '#0d6efd', '#00d4ff', '#67C23A'] } },
+        visualMap: { min: 0, max: 5, calculable: true, orient: 'horizontal', left: 'center', bottom: 0, text: ['高', '低'], textStyle: { color: '#5a7a9a' }, inRange: { color: ['#0d1b30', '#1a3a5c', '#0d6efd', 'var(--color-info)', '#67C23A'] } },
         series: [{
           type: 'heatmap', data: heatData,
           label: { show: false },
@@ -246,7 +246,7 @@ export default {
   justify-content: space-between;
   margin-bottom: 20px;
 }
-.page-header h2 { margin: 0; font-size: 20px; color: #00d4ff; }
+.page-header h2 { margin: 0; font-size: 20px; color: var(--color-info); }
 .header-actions { display: flex; gap: 10px; }
 .coverage-cards {
   display: flex;
@@ -262,7 +262,7 @@ export default {
   text-align: center;
 }
 .stat-card.covered { border-color: #67C23A; }
-.stat-value { font-size: 28px; font-weight: bold; color: #00d4ff; }
+.stat-value { font-size: 28px; font-weight: bold; color: var(--color-info); }
 .stat-card.covered .stat-value { color: #67C23A; }
 .stat-label { margin-top: 4px; color: #5a7a9a; font-size: 13px; }
 .matrix-container {

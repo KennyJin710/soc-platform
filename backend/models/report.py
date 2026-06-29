@@ -1,3 +1,4 @@
+import uuid
 """Report model."""
 
 from datetime import datetime
@@ -16,7 +17,7 @@ class Report(Base, TimestampMixin):
         Index("idx_reports_v2_created", "created_at"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     report_type: Mapped[str] = mapped_column(
         Enum("scan", "compliance", "periodic", name="report_type_v2"),

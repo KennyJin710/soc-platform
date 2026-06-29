@@ -50,7 +50,7 @@ const router = createRouter({
 })
 
 // Whitelist — no auth required
-const WHITE_LIST = ['/login', '/bigscreen']
+const WHITE_LIST = ['/login']
 
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# SOC Platform — pre-commit hook
+# 在 git commit 前自动运行单元测试和基础语法检查
+set -euo pipefail
+
+# ── 颜色 ──────────────────────────────────────────────────────────────────
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+# ── 仅在 backend/ 或 tests/ 有变更时运行测试 ───────────────────────────────
+CHANGED_PY=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^(backend/|tests/).*\.py$' || true)
+
+if [ -z "$CHANGED_PY" ]; then
+    echo -e "${YELLOW}⚠ 无 Python 文件变更，跳过测试${NC}"
+    exit 0
+fi
+
+echo -e "${YELLOW}🧪 检测到 Python 文件变更，运行单元测试...${NC}"
+echo ""
+
+# ── Step 1: 语法检查 ──────────────────────────────────────────────────────
+SYNTAX_ERR=0
+for f in $CHANGED_PY; do
+    if [ -f "$f" ]; then
+        if ! python3 -m py_compile "$f" 2>/dev/null; then
+            echo -e "${RED}❌ 语法错误: $f${NC}"
+            SYNTAX_ERR=1
+        fi
+    fi
+done
+
+if [ $SYNTAX_ERR -ne 0 ]; then
+    echo ""
+    echo -e "${RED}❌ 存在语法错误，请修复后再提交${NC}"
+    exit 1
+fi
+
+# ── Step 2: 单元测试（仅 backend/tests/） ─────────────────────────────────
+echo ""
+cd backend
+if python3 -m pytest tests/ -v --tb=short -q --no-header 2>&1; then
+    echo ""
+    echo -e "${GREEN}✅ 单元测试通过${NC}"
+    exit 0
+else
+    echo ""
+    echo -e "${RED}❌ 单元测试失败，提交已阻止${NC}"
+    echo -e "${YELLOW}提示: 跳过检查请使用 git commit --no-verify${NC}"
+    exit 1
+fi

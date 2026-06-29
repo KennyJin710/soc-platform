@@ -122,7 +122,7 @@
         </el-table-column>
         <el-table-column prop="progress" label="进度" width="80" align="center">
           <template #default="{ row }">
-            <span v-if="row.status === 'completed'" style="color:#2ed573">100%</span>
+            <span v-if="row.status === 'completed'" style="color:var(--color-success)">100%</span>
             <span v-else-if="row.status === 'running'">{{ row.progress || 0 }}%</span>
             <span v-else style="color:var(--text-muted)">—</span>
           </template>
@@ -151,6 +151,11 @@
               link type="primary" size="small"
               @click="handleViewResults(row)"
             >结果</el-button>
+            <el-button
+              v-if="row.status === 'completed'"
+              link type="success" size="small"
+              @click="handleDownloadReport(row, 'pdf')"
+            >下载报告</el-button>
             <el-button
               v-if="['running', 'queued', 'pending'].includes(row.status)"
               link type="info" size="small"
@@ -345,7 +350,7 @@
         <el-table-column prop="protocol" label="协议" width="70" />
         <el-table-column prop="state" label="状态" width="80">
           <template #default="{ row }">
-            <span :style="{ color: row.state === 'open' ? '#ff4757' : row.state === 'filtered' ? '#95a5a6' : '#2ed573' }">{{ row.state }}</span>
+            <span :style="{ color: row.state === 'open' ? 'var(--color-critical)' : row.state === 'filtered' ? 'var(--text-muted)' : 'var(--color-success)' }">{{ row.state }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="service" label="服务" width="100" />
@@ -412,6 +417,7 @@
 <script setup>
 import { reactive, ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { scanApi, reportApi } from '@/api/scans'
+import api from '@/api/index'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Refresh, Search, Delete, Download, Upload, ArrowDown } from '@element-plus/icons-vue'
 
@@ -428,15 +434,15 @@ const statusOptions = [
 ]
 
 const statusColorMap = {
-  running: '#2563eb', queued: '#f59e0b', completed: '#10b981',
-  failed: '#ef4444', cancelled: '#94a3b8', timeout: '#f97316', pending: '#64748b',
+  running: '#6366f1', queued: 'var(--color-medium)', completed: 'var(--color-success)',
+  failed: 'var(--color-critical)', cancelled: '#94a3b8', timeout: 'var(--color-high)', pending: '#64748b',
 }
 const statusLabelMap = {
   pending: '待执行', queued: '排队中', running: '运行中',
   completed: '已完成', failed: '失败', cancelled: '已取消', timeout: '超时',
 }
 const typeLabelMap = { single_scan: '单次扫描', pipeline: '流水线' }
-const modeColorMap = { discovery: '#3b82f6', assessment: '#f59e0b', penetration: '#ef4444', single: '#10b981' }
+const modeColorMap = { discovery: '#6366f1', assessment: 'var(--color-medium)', penetration: 'var(--color-critical)', single: 'var(--color-success)' }
 const modeLabelMap = { discovery: 'Discovery', assessment: 'Assessment', penetration: 'Penetration', single: 'Single' }
 
 const credentialOptions = [
@@ -472,10 +478,10 @@ const searchForm = reactive({ keyword: '', status: '', type: '' })
 const pagination = reactive({ page: 1, size: 20, total: 0 })
 
 const statsCards = ref([
-  { label: '运行中', count: 0, color: '#00d4ff' },
-  { label: '排队中', count: 0, color: '#ffa502' },
-  { label: '今日完成', count: 0, color: '#2ed573' },
-  { label: '总任务数', count: 0, color: '#70a1ff' },
+  { label: '运行中', count: 0, color: 'var(--color-info)' },
+  { label: '排队中', count: 0, color: 'var(--color-medium)' },,
+  { label: '今日完成', count: 0, color: 'var(--color-success)' },
+  { label: '总任务数', count: 0, color: 'var(--color-info)' },
 ])
 
 // --- Selection ---
@@ -583,10 +589,10 @@ async function fetchData() {
 function updateStats() {
   const all = mockScans
   statsCards.value = [
-    { label: '运行中', count: all.filter(s => s.status === 'running').length, color: '#00d4ff' },
-    { label: '排队中', count: all.filter(s => s.status === 'queued').length, color: '#ffa502' },
-    { label: '今日完成', count: all.filter(s => s.status === 'completed').length, color: '#2ed573' },
-    { label: '总任务数', count: all.length, color: '#70a1ff' },
+    { label: '运行中', count: all.filter(s => s.status === 'running').length, color: 'var(--color-info)' },
+    { label: '排队中', count: all.filter(s => s.status === 'queued').length, color: 'var(--color-medium)' },,
+    { label: '今日完成', count: all.filter(s => s.status === 'completed').length, color: 'var(--color-success)' },
+    { label: '总任务数', count: all.length, color: 'var(--color-info)' },
   ]
 }
 
@@ -815,41 +821,48 @@ async function fetchAllResults(row) {
 
 async function handleExportRow(row, format) {
   try {
-    const items = await fetchAllResults(row)
-    if (!items.length) { ElMessage.warning('无结果可导出'); return }
     const date = new Date().toISOString().slice(0, 10)
     const filename = `scan_${row.name}_${date}`
 
+    // CSV: 导出 scan_results 端口数据
     if (format === 'csv') {
+      const items = await fetchAllResults(row)
+      if (!items.length) { ElMessage.warning('无结果可导出'); return }
       const headers = ['目标IP', '端口', '协议', '状态', '服务', '版本', '附加信息']
       let csv = '\uFEFF' + headers.join(',') + '\n'
       for (const r of items) {
-        csv += [r.ip, portLabel(r), r.protocol, r.state, r.service, r.version, r.script_output]
+        csv += [r.ip, r.port, r.protocol, r.state, r.service, r.version, r.script_output]
           .map(c => `"${(c || '').toString().replace(/"/g, '""')}"`).join(',') + '\n'
       }
       downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${filename}.csv`)
       ElMessage.success(`已导出 CSV (${items.length} 条)`)
-    } else if (format === 'html') {
-      const html = generateHtmlReport(row, items, date)
-      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `${filename}.html`)
-      ElMessage.success(`已导出 HTML (${items.length} 条)`)
-    } else if (format === 'pdf') {
+    } else {
+      // HTML/PDF: 走后端报告引擎（含漏洞+修复建议+风险矩阵）
+      const loadingMsg = ElMessage({ message: '正在生成报告，请稍候...', type: 'info', duration: 0 })
       try {
-        const html = generateHtmlReport(row, items, date)
-        const printWin = window.open('', '_blank', 'width=1024,height=800')
-        if (printWin) {
-          printWin.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${filename}</title><style>@media print { body { margin: 0; } table { page-break-inside: auto; } tr { page-break-inside: avoid; } } body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px; } table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 13px; } th { background: #f5f5f5; font-weight: 600; } .header { text-align: center; margin-bottom: 20px; } .header h1 { font-size: 20px; } .header p { color: #666; } </style></head><body>${html}<script>window.onload = function() { window.print(); window.onafterprint = function() { window.close(); }; }<\/script></body></html>`)
-          printWin.document.close()
-          ElMessage.success('PDF 打印窗口已打开')
-        } else {
-          ElMessage.warning('请允许弹出窗口后重试')
-        }
-      } catch (e) {
-        ElMessage.error('PDF 导出失败: ' + (e.message || '未知错误'))
+        const fmt = format === 'pdf' ? 'pdf' : 'html'
+        const res = await api.get('/reports/quick-download', {
+          params: { scan_task_id: row.id, format: fmt, title: filename },
+          responseType: 'blob',
+        })
+        loadingMsg.close()
+        const blob = res.data || res
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = filename + '.' + fmt
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        URL.revokeObjectURL(url)
+        ElMessage.success('报告已下载（含漏洞详情）')
+      } catch (e2) {
+        loadingMsg.close()
+        ElMessage.error('报告生成失败: ' + (e2?.response?.data?.detail || e2?.message || '未知错误'))
       }
     }
   } catch (e) {
-    ElMessage.error('导出失败: ' + (e.message || '未知错误'))
+    ElMessage.error('导出失败: ' + (e?.message || '未知错误'))
   }
 }
 
@@ -945,6 +958,33 @@ function generateHtmlReport(row, items, date) {
 <div class="footer">Generated by SOC Platform © ${new Date().getFullYear()}</div></div></body></html>`
 }
 
+// --- Download Report ---
+async function handleDownloadReport(row, format = 'pdf') {
+  const loadingMsg = ElMessage({ message: '正在生成报告，请稍候...', type: 'info', duration: 0 })
+  try {
+    const fmt = format || 'pdf'
+    const title = row.name || '扫描报告'
+    const res = await api.get('/reports/quick-download', {
+      params: { scan_task_id: row.id, format: fmt, title: title },
+      responseType: 'blob',
+    })
+    loadingMsg.close()
+    const blob = res instanceof Blob ? res : new Blob([res], { type: fmt === 'pdf' ? 'application/pdf' : 'text/html' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${title}_${new Date().toISOString().slice(0,10)}.${fmt}`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+    ElMessage.success('报告已下载')
+  } catch (e) {
+    loadingMsg.close()
+    ElMessage.error('报告下载失败: ' + (e?.response?.data?.detail || e?.message || '未知错误'))
+  }
+}
+
 // --- Lifecycle ---
 onMounted(() => {
   fetchData()
@@ -973,7 +1013,7 @@ onUnmounted(() => {
 .stat-row { margin-bottom: 16px; }
 .stat-card {
   background: #fff;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-default);
   border-top: 3px solid transparent;
   border-radius: var(--radius-lg);
   padding: 16px 20px;
@@ -997,8 +1037,8 @@ onUnmounted(() => {
 .status-cell { display: flex; flex-direction: column; }
 
 .mode-desc {
-  background: var(--bg-body);
-  border: 1px solid var(--border-color);
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   padding: 16px;
   color: var(--text-secondary);
@@ -1011,8 +1051,8 @@ onUnmounted(() => {
 
 /* Log styles */
 .log-container {
-  background: #f8fafc;
-  border: 1px solid var(--border-color);
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 12px;
   max-height: 450px;
@@ -1055,7 +1095,7 @@ onUnmounted(() => {
 .log-level-info { color: #2563eb; background: #dbeafe; }
 .log-level-warn,
 .log-level-warning { color: #d97706; background: #fef3c7; }
-.log-level-error { color: #ef4444; background: #fee2e2; }
+.log-level-error { color: var(--color-critical); background: #fee2e2; }
 .log-msg { color: var(--text-secondary); word-break: break-all; }
-.log-error .log-msg { color: #ef4444; }
+.log-error .log-msg { color: var(--color-critical); }
 </style>

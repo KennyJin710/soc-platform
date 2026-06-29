@@ -19,15 +19,15 @@
         <div class="stat-card__label">总凭证数</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-card__value" style="color: #ffa502">{{ stats.expiring }}</div>
+        <div class="stat-card__value" style="color: var(--color-medium)">{{ stats.expiring }}</div>
         <div class="stat-card__label">即将过期 (7天内)</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-card__value" style="color: #ff4757">{{ stats.expired }}</div>
+        <div class="stat-card__value" style="color: var(--color-critical)">{{ stats.expired }}</div>
         <div class="stat-card__label">已过期</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-card__value" style="color: #2ed573">{{ stats.active }}</div>
+        <div class="stat-card__value" style="color: var(--color-success)">{{ stats.active }}</div>
         <div class="stat-card__label">活跃凭证</div>
       </div>
     </div>
@@ -204,7 +204,7 @@ const stats = reactive({ total: 0, expiring: 0, expired: 0, active: 0 })
 const typeLabelMap = { ssh_key: 'SSH Key', password: '密码', ntlm_hash: 'NTLM Hash', kerberos: 'Kerberos', api_key: 'API Key' }
 const typeTagMap = { ssh_key: '', password: 'success', ntlm_hash: 'warning', kerberos: 'danger', api_key: 'info' }
 const statusLabelMap = { active: '活跃', expired: '已过期', disabled: '已禁用' }
-const statusColorMap = { active: '#2ed573', expired: '#ff4757', disabled: '#636e72' }
+const statusColorMap = { active: 'var(--color-success)', expired: 'var(--color-critical)', disabled: 'var(--text-muted)' }
 
 // Dialog
 const dialogVisible = ref(false)
@@ -382,16 +382,16 @@ onUnmounted(() => { clearInterval(plaintextTimer) })
 
 .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
 .stat-card { padding: 20px; text-align: center; }
-.stat-card__value { font-size: 28px; font-weight: 700; color: #00d4ff; }
+.stat-card__value { font-size: 28px; font-weight: 700; color: var(--color-info); }
 .stat-card__label { font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
 
 .search-bar { margin-bottom: 16px; }
 .search-bar :deep(.el-form-item) { margin-bottom: 0; }
 
-.credential-mask { font-family: 'Courier New', monospace; letter-spacing: 2px; color: #636e72; }
-.pwd-toggle { cursor: pointer; color: #8899aa; }
-.pwd-toggle:hover { color: #00d4ff; }
-.plaintext-value { font-family: 'Courier New', monospace; background: rgba(0,212,255,0.08); padding: 6px 12px; border-radius: 4px; color: #2ed573; word-break: break-all; font-size: 13px; }
+.credential-mask { font-family: 'Courier New', monospace; letter-spacing: 2px; color: var(--text-muted); }
+.pwd-toggle { cursor: pointer; color: var(--text-muted); }
+.pwd-toggle:hover { color: var(--color-info); }
+.plaintext-value { font-family: 'Courier New', monospace; background: rgba(0,212,255,0.08); padding: 6px 12px; border-radius: 4px; color: var(--color-success); word-break: break-all; font-size: 13px; }
 
 .pagination-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

@@ -1,4 +1,6 @@
 import uuid
+import logging
+logger = logging.getLogger(__name__)
 from datetime import datetime, timezone
 from datetime import timedelta
 _BJT = timezone(timedelta(hours=8))
@@ -9,6 +11,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Optional
 from sqlalchemy.orm import Session
+from sqlalchemy import text
 
 from core.database import get_db
 from core.rbac import require_role, require_analyst, require_admin
@@ -187,6 +190,16 @@ def create_scan(
     db.commit()
     db.refresh(task)
     add_audit_log(db, current_user.username, "create", "scan_task", task.id, ip_address=request.client.host)
+    # Auto-start scan after creation
+    try:
+        task.status = "queued"
+        db.commit()
+        from services.scan_engine import start_scan
+        start_scan(task.id)
+    except Exception as e:
+        logger.warning(f"Auto-start failed for scan {task.id}: {e}")
+        task.status = "pending"
+        db.commit()
     return _task_to_dict(task)
 
 
@@ -882,6 +895,8 @@ def rerun_scan(
         status="pending",
         progress=0,
         created_by=current_user.id,
+        mode=task.mode or "discovery",
+        environment_type=getattr(task, "environment_type", ""),
     )
     db.add(new_task)
     db.commit()
@@ -937,6 +952,9 @@ def delete_scan(
     if task.status == "running":
         task.status = "cancelled"
         db.commit()
+    # Delete associated stages first (FK constraint)
+    db.execute(text("DELETE FROM scan_stages WHERE task_id = :tid"), {"tid": scan_id})
+    db.execute(text("DELETE FROM scan_results WHERE task_id = :tid"), {"tid": scan_id})
     db.delete(task)
     db.commit()
     add_audit_log(db, current_user.username, "delete", "scan_task", scan_id, ip_address=request.client.host)
@@ -959,7 +977,11 @@ def batch_delete_scans(
         if t.status == "running":
             t.status = "cancelled"
             skipped_running += 1
+        # Delete FK-protected children first (must flush before deleting parent)
+        db.execute(text("DELETE FROM scan_stages WHERE task_id = :tid"), {"tid": t.id})
+        db.execute(text("DELETE FROM scan_results WHERE task_id = :tid"), {"tid": t.id})
         db.delete(t)
+        db.flush()  # flush immediately to guarantee FK child delete before parent delete
         deleted += 1
     db.commit()
     add_audit_log(db, current_user.username, "batch_delete", "scan_task", f"batch({len(ids)} items)",

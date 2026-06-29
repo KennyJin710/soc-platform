@@ -37,7 +37,7 @@
       <el-col :xs="24" :md="14">
         <div class="card">
           <h3 class="card-title">Top 10 风险资产</h3>
-          <el-table :data="topAssets" size="small" class="dark-table" :header-cell-style="{ background: '#f8fafc', color: '#64748b', fontWeight: 600 }" :cell-style="{ color: '#334155', borderColor: '#f1f5f9' }">
+          <el-table :data="topAssets" size="small" class="dark-table">
             <el-table-column prop="rank" label="#" width="50" />
             <el-table-column prop="ip" label="IP" width="140" />
             <el-table-column prop="hostname" label="主机名" />
@@ -91,13 +91,13 @@ const topAssets = ref([])
 const recentAlerts = ref([])
 
 const severityMap = {
-  critical: { label: '严重', color: '#ef4444' },
-  high: { label: '高危', color: '#f97316' },
-  medium: { label: '中危', color: '#f59e0b' },
-  low: { label: '低危', color: '#10b981' },
-  warning: { label: '警告', color: '#f59e0b' },
+  critical: { label: '严重', color: 'var(--color-critical)' },
+  high: { label: '高危', color: 'var(--color-high)' },
+  medium: { label: '中危', color: 'var(--color-medium)' },
+  low: { label: '低危', color: 'var(--color-success)' },
+  warning: { label: '警告', color: 'var(--color-medium)' },
 }
-const severityColor = (s) => severityMap[s]?.color || '#8899aa'
+const severityColor = (s) => severityMap[s]?.color || '#6366f1'
 const severityLabel = (s) => severityMap[s]?.label || s
 
 const statCards = computed(() => [
@@ -111,22 +111,22 @@ const statCards = computed(() => [
 const vulnTrendOption = computed(() => ({
   backgroundColor: 'transparent',
   tooltip: { trigger: 'axis', backgroundColor: '#fff', borderColor: '#e2e8f0', textStyle: { color: '#1e293b' }, extraCssText: 'box-shadow: 0 4px 12px rgba(0,0,0,0.1);border-radius:8px' },
-  legend: { data: ['严重', '高危', '中危', '低危'], textStyle: { color: '#64748b' }, top: 0 },
+  legend: { data: ['严重', '高危', '中危', '低危'], textStyle: { color: '#8b8b9e' }, top: 0 },
   grid: { left: 40, right: 16, bottom: 24, top: 40 },
   xAxis: { type: 'category', data: vulnTrend.value.map(d => d.date.slice(5)), axisLine: { lineStyle: { color: '#e2e8f0' } }, axisLabel: { color: '#94a3b8', fontSize: 11 } },
-  yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f1f5f9' } }, axisLabel: { color: '#94a3b8' } },
+  yAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }, axisLabel: { color: '#8b8b9e' } },
   series: [
-    { name: '严重', type: 'line', data: vulnTrend.value.map(d => d.critical), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: '#ef4444' }, areaStyle: { color: 'rgba(239,68,68,0.06)' } },
-    { name: '高危', type: 'line', data: vulnTrend.value.map(d => d.high), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: '#f97316' }, areaStyle: { color: 'rgba(249,115,22,0.06)' } },
-    { name: '中危', type: 'line', data: vulnTrend.value.map(d => d.medium), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: '#f59e0b' }, areaStyle: { color: 'rgba(245,158,11,0.06)' } },
-    { name: '低危', type: 'line', data: vulnTrend.value.map(d => d.low), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: '#10b981' }, areaStyle: { color: 'rgba(16,185,129,0.06)' } },
+    { name: '严重', type: 'line', data: vulnTrend.value.map(d => d.critical), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: 'var(--color-critical)' }, areaStyle: { color: 'rgba(239,68,68,0.06)' } },
+    { name: '高危', type: 'line', data: vulnTrend.value.map(d => d.high), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: 'var(--color-high)' }, areaStyle: { color: 'rgba(249,115,22,0.06)' } },
+    { name: '中危', type: 'line', data: vulnTrend.value.map(d => d.medium), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: 'var(--color-medium)' }, areaStyle: { color: 'rgba(245,158,11,0.06)' } },
+    { name: '低危', type: 'line', data: vulnTrend.value.map(d => d.low), smooth: true, lineStyle: { width: 2 }, itemStyle: { color: 'var(--color-success)' }, areaStyle: { color: 'rgba(16,185,129,0.06)' } },
   ],
 }))
 
 const riskDistOption = computed(() => ({
   backgroundColor: 'transparent',
   tooltip: { trigger: 'item', backgroundColor: '#fff', borderColor: '#e2e8f0', textStyle: { color: '#1e293b' }, extraCssText: 'box-shadow: 0 4px 12px rgba(0,0,0,0.1);border-radius:8px' },
-  legend: { bottom: 0, textStyle: { color: '#64748b' } },
+  legend: { bottom: 0, textStyle: { color: '#8b8b9e' } },
   series: [{
     type: 'pie',
     radius: ['40%', '70%'],
@@ -135,20 +135,20 @@ const riskDistOption = computed(() => ({
     label: { show: false },
     emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold', color: '#1e293b' } },
     data: [
-      { name: '严重', value: riskData.value[0] ?? 0, itemStyle: { color: '#ef4444' } },
-      { name: '高危', value: riskData.value[1] ?? 0, itemStyle: { color: '#f97316' } },
-      { name: '中危', value: riskData.value[2] ?? 0, itemStyle: { color: '#f59e0b' } },
-      { name: '低危', value: riskData.value[3] ?? 0, itemStyle: { color: '#3b82f6' } },
-      { name: '信息', value: riskData.value[4] ?? 0, itemStyle: { color: '#10b981' } },
+      { name: '严重', value: riskData.value[0] ?? 0, itemStyle: { color: 'var(--color-critical)' } },
+      { name: '高危', value: riskData.value[1] ?? 0, itemStyle: { color: 'var(--color-high)' } },
+      { name: '中危', value: riskData.value[2] ?? 0, itemStyle: { color: 'var(--color-medium)' } },
+      { name: '低危', value: riskData.value[3] ?? 0, itemStyle: { color: '#6366f1' } },
+      { name: '信息', value: riskData.value[4] ?? 0, itemStyle: { color: 'var(--color-success)' } },
     ],
   }],
 }))
 
 function getRiskColor(score) {
-  if (score >= 80) return '#ef4444'
-  if (score >= 60) return '#f97316'
-  if (score >= 40) return '#f59e0b'
-  return '#10b981'
+  if (score >= 80) return 'var(--color-critical)'
+  if (score >= 60) return 'var(--color-high)'
+  if (score >= 40) return 'var(--color-medium)'
+  return 'var(--color-success)'
 }
 
 async function safeCall(fn, fallback) {
@@ -180,8 +180,8 @@ onMounted(async () => {
 .bottom-row { margin-bottom: 16px; }
 
 .stat-card {
-  background: #fff;
-  border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   padding: 20px;
   transition: all 0.25s;
@@ -191,8 +191,8 @@ onMounted(async () => {
   box-shadow: var(--shadow-sm);
 }
 .stat-card:hover {
-  border-color: var(--color-primary-light);
-  box-shadow: var(--shadow-hover);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-glow);
   transform: translateY(-2px);
 }
 .stat-card__header {
@@ -227,14 +227,14 @@ onMounted(async () => {
 }
 .stat-card__trend.is-up { color: var(--color-success); }
 .stat-card__trend.is-down { color: var(--color-danger); }
-.stat-card--success .stat-card__icon { background: var(--color-success-light); color: var(--color-success); }
-.stat-card--danger .stat-card__icon { background: var(--color-danger-light); color: var(--color-danger); }
-.stat-card--warning .stat-card__icon { background: var(--color-warning-light); color: var(--color-warning); }
-.stat-card--info .stat-card__icon { background: var(--color-info-light); color: var(--color-info); }
+.stat-card--success .stat-card__icon { background: var(--color-success-dim); color: var(--color-success); }
+.stat-card--danger .stat-card__icon { background: var(--color-danger-dim); color: var(--color-danger); }
+.stat-card--warning .stat-card__icon { background: var(--color-warning-dim); color: var(--color-warning); }
+.stat-card--info .stat-card__icon { background: var(--color-info-dim); color: var(--color-info); }
 
 .card {
-  background: #fff;
-  border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: var(--shadow-sm);
@@ -264,11 +264,11 @@ onMounted(async () => {
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: var(--bg-body);
+  background: var(--bg-elevated);
   cursor: pointer;
   transition: all 0.2s;
 }
-.alert-item:hover { background: var(--color-primary-lightest); }
+.alert-item:hover { background: var(--bg-hover); }
 .alert-item__content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .alert-item__title { font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .alert-item__time { font-size: 11px; color: var(--text-muted); }
@@ -276,5 +276,5 @@ onMounted(async () => {
 :deep(.dark-table) { background: transparent; }
 :deep(.dark-table .el-table__inner-wrapper::before) { display: none; }
 :deep(.dark-table .el-table__body tr) { background: transparent; }
-:deep(.dark-table .el-table__body tr:hover > td) { background: #f1f5f9 !important; }
+:deep(.dark-table .el-table__body tr:hover > td) { background: var(--bg-hover) !important; }
 </style>

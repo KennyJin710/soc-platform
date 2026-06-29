@@ -19,15 +19,15 @@
         <div class="stat-card__label">总数</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-card__value" style="color: #ffa502">{{ stats.nuclei }}</div>
+        <div class="stat-card__value" style="color: var(--color-medium)">{{ stats.nuclei }}</div>
         <div class="stat-card__label">Nuclei 模板</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-card__value" style="color: #70a1ff">{{ stats.python }}</div>
+        <div class="stat-card__value" style="color: var(--color-info)">{{ stats.python }}</div>
         <div class="stat-card__label">Python 脚本</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-card__value" style="color: #2ed573">{{ stats.verified }}</div>
+        <div class="stat-card__value" style="color: var(--color-success)">{{ stats.verified }}</div>
         <div class="stat-card__label">已验证</div>
       </div>
     </div>
@@ -446,15 +446,15 @@ onMounted(() => { fetchData() })
 
 .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
 .stat-card { padding: 20px; text-align: center; }
-.stat-card__value { font-size: 28px; font-weight: 700; color: #00d4ff; }
+.stat-card__value { font-size: 28px; font-weight: 700; color: var(--color-info); }
 .stat-card__label { font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
 
 .search-bar { margin-bottom: 16px; }
 .search-bar :deep(.el-form-item) { margin-bottom: 0; }
 
-.cve-link { color: #70a1ff; cursor: pointer; font-family: monospace; font-size: 12px; }
+.cve-link { color: var(--color-info); cursor: pointer; font-family: monospace; font-size: 12px; }
 .cve-link:hover { text-decoration: underline; }
-.text-muted { color: #636e72; }
+.text-muted { color: var(--text-muted); }
 .tags-wrap { line-height: 2; }
 
 .pagination-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }

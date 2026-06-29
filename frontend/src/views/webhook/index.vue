@@ -34,7 +34,7 @@
         </el-table-column>
         <el-table-column prop="success_rate" label="投递成功率" width="110" align="center">
           <template #default="{ row }">
-            <span :style="{ color: row.success_rate >= 95 ? '#2ed573' : row.success_rate >= 80 ? '#ffa502' : '#ff4757' }">
+            <span :style="{ color: row.success_rate >= 95 ? 'var(--color-success)' : row.success_rate >= 80 ? 'var(--color-medium)' : 'var(--color-critical)' }">
               {{ row.success_rate }}%
             </span>
           </template>
@@ -113,7 +113,7 @@
     <!-- Test Result Dialog -->
     <el-dialog v-model="testVisible" title="测试投递" width="480px" destroy-on-close>
       <div v-if="testLoading" style="text-align: center; padding: 20px;">
-        <el-icon class="is-loading" :size="24" color="#00d4ff"><Loading /></el-icon>
+        <el-icon class="is-loading" :size="24" color="var(--color-info)"><Loading /></el-icon>
         <p style="color: var(--text-secondary); margin-top: 12px;">正在发送 ping 事件...</p>
       </div>
       <el-result v-else-if="testResult === 'success'" icon="success" title="投递成功" :sub-title="`HTTP ${testStatus}，耗时 ${testDuration}ms`" />
@@ -338,15 +338,15 @@ onMounted(() => { fetchData() })
 .page-header__subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
 .page-header__right { display: flex; gap: 10px; }
 
-.webhook-url { font-family: 'Courier New', monospace; font-size: 12px; color: #8899aa; }
-.pwd-toggle { cursor: pointer; color: #8899aa; }
-.pwd-toggle:hover { color: #00d4ff; }
+.webhook-url { font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-muted); }
+.pwd-toggle { cursor: pointer; color: var(--text-muted); }
+.pwd-toggle:hover { color: var(--color-info); }
 
 .headers-editor { width: 100%; }
 .header-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
 
 .log-detail { padding: 12px 16px; background: rgba(0,0,0,0.2); border-radius: 4px; }
-.log-detail pre { font-size: 12px; color: #c0c0c0; white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow-y: auto; }
+.log-detail pre { font-size: 12px; color: var(--text-secondary); white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow-y: auto; }
 
 .pagination-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

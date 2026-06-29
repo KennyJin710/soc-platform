@@ -9,6 +9,7 @@ from services.engines.database_engine import DatabaseEngine
 from services.engines.db_audit_engine import DbAuditEngine
 from services.engines.auth_scan_engine import AuthScanEngine
 from services.engines.web_full_engine import WebFullScanEngine
+from services.engines.mail_security_engine import MailSecurityEngine
 
-ALL_ENGINES = [MasscanEngine, NmapEngine, NucleiEngine, WebSecurityEngine, WebFullScanEngine, ZAPEngine, SqlmapEngine, TrivyEngine, DatabaseEngine, DbAuditEngine, AuthScanEngine]
+ALL_ENGINES = [MasscanEngine, NmapEngine, NucleiEngine, WebSecurityEngine, WebFullScanEngine, ZAPEngine, SqlmapEngine, TrivyEngine, DatabaseEngine, DbAuditEngine, AuthScanEngine, MailSecurityEngine]
 ENGINE_MAP = {e.name: e for e in ALL_ENGINES}

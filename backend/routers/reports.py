@@ -106,6 +106,33 @@ def list_reports(
     return {"items": items[start:start + page_size], "total": total, "page": page, "page_size": page_size}
 
 
+@router.get("/quick-download")
+def quick_download_report(
+    scan_task_id: str = Query(...),
+    format: str = Query("html", pattern="^(html|pdf)$"),
+    title: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("viewer")),
+):
+    from services.report_engine import generate_report as _gen
+    class _Req:
+        pass
+    req = _Req()
+    req.scan_task_id = scan_task_id
+    req.format = format
+    req.title = title or "扫描报告"
+    req.template = None
+    report = _gen(db, req)
+    _report_store[report["id"]] = report
+    _save_meta()
+    path = report.get("file_path")
+    if path and os.path.exists(path):
+        fname = f"{report.get('title', 'report')}.{format}"
+        return FileResponse(path, filename=fname)
+    ct = "text/html" if format == "html" else "application/pdf"
+    return PlainTextResponse(report.get("content", "生成失败"), media_type=ct)
+
+
 @router.get("/templates")
 def list_templates(_: User = Depends(require_role("viewer"))):
     from services.report_engine import REPORT_TEMPLATES

@@ -1,3 +1,4 @@
+import uuid
 """AuthorizationDoc model."""
 
 from datetime import datetime
@@ -16,7 +17,7 @@ class AuthorizationDoc(Base, TimestampMixin):
         Index("idx_auth_docs_valid", "valid_from", "valid_until"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     doc_type: Mapped[str] = mapped_column(
         Enum("penetration_test", "vulnerability_scan", "social_engineering", "other", name="auth_doc_type_v2"),

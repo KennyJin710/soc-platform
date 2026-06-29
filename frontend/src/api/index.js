@@ -11,6 +11,17 @@ const api = axios.create({
   timeout: 30000,
 })
 
+// Request interceptor — extend timeout for blob/download requests
+api.interceptors.request.use(
+  (config) => {
+    if (config.responseType === 'blob' || config.url?.includes('/download') || config.url?.includes('/reports/')) {
+      config.timeout = 120000
+    }
+    return config
+  },
+  (error) => Promise.reject(error)
+)
+
 // Request interceptor — attach Bearer token
 api.interceptors.request.use(
   (config) => {
@@ -25,7 +36,11 @@ api.interceptors.request.use(
 
 // Response interceptor — auto refresh on 401
 api.interceptors.response.use(
-  (response) => response.data,
+  (response) => {
+    // For blob downloads, return raw response (not .data) to preserve the Blob
+    if (response.config?.responseType === 'blob') return response
+    return response.data
+  },
   async (error) => {
     const originalRequest = error.config
     const status = error.response?.status

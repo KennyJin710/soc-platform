@@ -326,7 +326,7 @@ async function fetchAllData() {
     scanTotal.value = total
 
     scanStatus.value = [
-      { label: '进行中', value: running, percent: total ? Math.round(running / total * 100) : 0, color: '#00d4ff' },
+      { label: '进行中', value: running, percent: total ? Math.round(running / total * 100) : 0, color: 'var(--color-info)' },
       { label: '已完成', value: completed, percent: total ? Math.round(completed / total * 100) : 0, color: '#00e396' },
       { label: '待执行', value: queued, percent: total ? Math.round(queued / total * 100) : 0, color: '#feb019' },
       { label: '失败', value: failed, percent: total ? Math.round(failed / total * 100) : 0, color: '#ff4560' },
@@ -389,7 +389,7 @@ function renderAssetChart(assets) {
   assetChart.setOption({
     tooltip: { trigger: 'item', backgroundColor: 'rgba(15,23,42,0.9)', borderColor: '#1e293b', textStyle: { color: '#e2e8f0', fontSize: 12 } },
     legend: { bottom: 0, textStyle: { color: '#94a3b8', fontSize: 11 }, itemWidth: 12, itemHeight: 8 },
-    color: ['#00d4ff', '#00e396', '#feb019', '#ff4560', '#775dd0'],
+    color: ['var(--color-info)', '#00e396', '#feb019', '#ff4560', '#775dd0'],
     series: [{
       type: 'pie', radius: ['42%', '68%'], center: ['50%', '42%'],
       label: { show: false },
@@ -423,7 +423,7 @@ function renderVulnDistChart(vulns) {
     ? sorted.map(s => s[1])
     : [234, 198, 176, 156, 134, 112, 98, 87]
 
-  const colorPalette = ['#ff4560', '#ff6b6b', '#feb019', '#ff9f43', '#00d4ff', '#48dbfb', '#00e396', '#775dd0']
+  const colorPalette = ['#ff4560', '#ff6b6b', '#feb019', '#ff9f43', 'var(--color-info)', '#48dbfb', '#00e396', '#775dd0']
 
   vulnDistChart.setOption({
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: 'rgba(15,23,42,0.9)', borderColor: '#1e293b', textStyle: { color: '#e2e8f0', fontSize: 12 } },
@@ -500,7 +500,7 @@ function renderMapChart() {
         borderWidth: 0.8,
       },
       emphasis: {
-        itemStyle: { areaColor: '#1a3a5c', borderColor: '#00d4ff', borderWidth: 1 },
+        itemStyle: { areaColor: '#1a3a5c', borderColor: 'var(--color-info)', borderWidth: 1 },
         label: { show: true, color: '#e2e8f0', fontSize: 10 },
       },
     },
@@ -518,7 +518,7 @@ function renderMapChart() {
             const v = params.value[2]
             if (v >= 60) return '#ff4560'
             if (v >= 40) return '#feb019'
-            return '#00d4ff'
+            return 'var(--color-info)'
           },
           shadowBlur: 10,
           shadowColor: 'rgba(0,212,255,0.3)',
@@ -707,14 +707,14 @@ onBeforeUnmount(() => {
 <style scoped>
 /* ============ CSS Variables ============ */
 :root {
-  --bg-primary: #0a1929;
+  --bg-primary: var(--bg-base);
   --bg-secondary: #0f172a;
   --bg-card: rgba(15, 23, 42, 0.75);
   --border-card: rgba(30, 58, 92, 0.5);
   --text-primary: #e2e8f0;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --accent-blue: #00d4ff;
+  --accent-blue: var(--color-info);
   --accent-green: #00e396;
   --accent-red: #ff4560;
   --accent-yellow: #feb019;

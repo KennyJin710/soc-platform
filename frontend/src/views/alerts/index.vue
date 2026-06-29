@@ -292,9 +292,9 @@ function toggleRule(rule) {
 }
 .stat-card:hover { box-shadow: var(--shadow-hover); }
 .stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
-.stat-value.critical { color: #ef4444; }
-.stat-value.warn { color: #f59e0b; }
-.stat-value.success { color: #10b981; }
+.stat-value.critical { color: var(--color-critical); }
+.stat-value.warn { color: var(--color-medium); }
+.stat-value.success { color: var(--color-success); }
 .stat-value.info { color: #2563eb; }
 .stat-label { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
 .filter-bar { display: flex; gap: 12px; margin-bottom: 16px; }

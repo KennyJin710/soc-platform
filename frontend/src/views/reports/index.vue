@@ -28,7 +28,7 @@
     </div>
 
     <!-- Table -->
-    <el-table :data="reports" class="dark-table" :header-cell-style="{ background: 'rgba(0,212,255,0.06)', color: '#8899aa' }" :cell-style="{ color: '#c0c0c0', borderColor: 'rgba(0,212,255,0.08)' }">
+    <el-table :data="reports" class="dark-table" :header-cell-style="{ background: 'rgba(0,212,255,0.06)', color: 'var(--text-muted)' }" :cell-style="{ color: 'var(--text-secondary)', borderColor: 'rgba(0,212,255,0.08)' }">
       <el-table-column prop="name" label="报告名称" min-width="220" show-overflow-tooltip />
       <el-table-column prop="template" label="模板" width="150">
         <template #default="{ row }">
@@ -71,12 +71,12 @@
       <!-- Step 1: Select template -->
       <div v-if="genStep === 0" class="template-cards">
         <div v-for="t in templates" :key="t.id" class="tpl-card" :class="{ active: genForm.template === t.id }" @click="genForm.template = t.id">
-          <el-icon :size="32" color="#00d4ff"><component :is="getTemplateIcon(t.icon)" /></el-icon>
+          <el-icon :size="32" color="var(--color-info)"><component :is="getTemplateIcon(t.icon)" /></el-icon>
           <div class="tpl-card__info">
             <div class="tpl-card__name">{{ t.name }}</div>
             <div class="tpl-card__desc">{{ t.desc }}</div>
           </div>
-          <el-icon v-if="genForm.template === t.id" color="#00d4ff" :size="20"><CircleCheck /></el-icon>
+          <el-icon v-if="genForm.template === t.id" color="var(--color-info)" :size="20"><CircleCheck /></el-icon>
         </div>
       </div>
 
@@ -138,13 +138,13 @@ import { ElMessage } from 'element-plus'
 import { reportApi } from '@/api/reports'
 
 const statusMap = {
-  draft: { label: '草稿', color: '#95a5a6' },
-  pending_review: { label: '待审批', color: '#ffa502' },
-  approved: { label: '已审批', color: '#2ed573' },
-  published: { label: '已发布', color: '#70a1ff' },
-  archived: { label: '归档', color: '#636e72' },
+  draft: { label: '草稿', color: 'var(--text-muted)' },
+  pending_review: { label: '待审批', color: 'var(--color-medium)' },
+  approved: { label: '已审批', color: 'var(--color-success)' },
+  published: { label: '已发布', color: 'var(--color-info)' },
+  archived: { label: '归档', color: 'var(--text-muted)' },
 }
-const statusColor = (s) => statusMap[s]?.color || '#8899aa'
+const statusColor = (s) => statusMap[s]?.color || 'var(--text-muted)'
 const statusLabel = (s) => statusMap[s]?.label || s
 
 const iconMap = { DataAnalysis, SetUp, DocumentChecked, Warning }

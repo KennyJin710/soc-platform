@@ -249,7 +249,7 @@ function executeAnalysis() {
 .page-container { padding: 20px; }
 .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
 .page-title h2 { margin: 0; font-size: 20px; color: #e0e6ed; }
-.page-subtitle { color: #8899aa; font-size: 13px; margin-left: 12px; }
+.page-subtitle { color: var(--text-muted); font-size: 13px; margin-left: 12px; }
 .page-header__actions { display: flex; gap: 8px; }
 
 /* Main two-column layout */
@@ -285,12 +285,12 @@ function executeAnalysis() {
   text-align: center;
 }
 .stat-value { font-size: 26px; font-weight: 700; }
-.stat-value.info { color: #70a1ff; }
-.stat-value.success { color: #00ff88; }
-.stat-value.warn { color: #ffa502; }
-.stat-label { color: #8899aa; font-size: 13px; margin-top: 4px; }
+.stat-value.info { color: var(--color-info); }
+.stat-value.success { color: var(--color-success); }
+.stat-value.warn { color: var(--color-medium); }
+.stat-label { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
 
-.highlight-num { color: #ff4757; font-weight: 700; }
+.highlight-num { color: var(--color-critical); font-weight: 700; }
 
 .form-hint {
   color: #5a6b7f;

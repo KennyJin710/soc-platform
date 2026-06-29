@@ -1,3 +1,4 @@
+import uuid
 """CredentialVault, CredentialUsageLog models."""
 
 from datetime import datetime
@@ -17,7 +18,7 @@ class CredentialVault(Base, TimestampMixin):
         Index("idx_credential_vault_active", "is_active"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     type: Mapped[str] = mapped_column(
         Enum("ssh_key", "password", "ntlm_hash", "kerberos", "api_key", "other", name="credential_type_v2"),
@@ -40,8 +41,8 @@ class CredentialUsageLog(Base):
         Index("idx_credential_usage_log_created", "created_at"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    credential_id: Mapped[int] = mapped_column(ForeignKey("credential_vault.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    credential_id: Mapped[str] = mapped_column(ForeignKey("credential_vault.id", ondelete="CASCADE"), nullable=False)
     used_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
     task_id: Mapped[Optional[int]] = mapped_column(nullable=True)
     purpose: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)

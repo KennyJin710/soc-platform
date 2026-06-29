@@ -7,6 +7,7 @@ from typing import Optional
 from sqlalchemy import func, case, and_, or_
 from sqlalchemy.orm import Session
 
+from core.cache import cached, invalidate_cache
 from models.asset import Asset
 from models.vulnerability import Vulnerability, VulnerabilityAsset
 from models.scan import ScanTask
@@ -24,6 +25,7 @@ def _now() -> datetime:
 # Overview
 # ---------------------------------------------------------------------------
 
+@cached("dashboard:overview", ttl=60)
 def get_overview(db: Session) -> dict:
     """Global overview: assets, vulns, score, alerts, scans."""
     # Assets

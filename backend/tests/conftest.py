@@ -50,7 +50,7 @@ def _set_sqlite_pragma(dbapi_connection, connection_record):
 _original_create_engine = sqlalchemy.create_engine
 def _safe_create_engine(url, **kwargs):
     if "sqlite" in str(url):
-        for key in ("pool_size", "max_overflow", "pool_recycle", "pool_pre_ping"):
+        for key in ("pool_size", "max_overflow", "pool_recycle", "pool_pre_ping", "pool_timeout", "pool_use_lifo"):
             kwargs.pop(key, None)
     return _original_create_engine(url, **kwargs)
 

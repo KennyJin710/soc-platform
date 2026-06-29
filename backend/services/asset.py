@@ -7,6 +7,8 @@ from typing import Optional
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
+from core.cache import cached, invalidate_cache
+
 logger = logging.getLogger(__name__)
 
 _BJT = timezone(timedelta(hours=8))
@@ -33,6 +35,8 @@ def create_asset(db: Session, asset_data: dict, created_by: int | None = None):
 
     db.commit()
     db.refresh(asset)
+    invalidate_cache("dashboard")
+    invalidate_cache("assets")
     return asset
 
 
@@ -65,6 +69,7 @@ def add_asset_tags(db: Session, asset_id: int, tags: list[str]) -> list[str]:
 
     if added:
         db.commit()
+        invalidate_cache("assets")
     return added
 
 
@@ -76,9 +81,11 @@ def remove_asset_tag(db: Session, asset_id: int, tag: str) -> bool:
         return False
     db.delete(row)
     db.commit()
+    invalidate_cache("assets")
     return True
 
 
+@cached("assets:list", ttl=300)
 def list_assets(
     db: Session,
     page: int = 1,
@@ -122,6 +129,8 @@ def update_asset(db: Session, asset_id: int, update_data: dict):
             setattr(asset, key, value)
     db.commit()
     db.refresh(asset)
+    invalidate_cache("dashboard")
+    invalidate_cache("assets")
     return asset
 
 
@@ -133,6 +142,8 @@ def delete_asset(db: Session, asset_id: int) -> bool:
     db.query(AssetTag).filter(AssetTag.asset_id == asset_id).delete()
     db.delete(asset)
     db.commit()
+    invalidate_cache("dashboard")
+    invalidate_cache("assets")
     return True
 
 
@@ -156,6 +167,8 @@ def batch_create_assets(db: Session, items: list[dict], created_by: int | None =
     db.commit()
     for asset, _ in created:
         db.refresh(asset)
+    invalidate_cache("dashboard")
+    invalidate_cache("assets")
     return [a for a, _ in created]
 
 
@@ -166,6 +179,8 @@ def batch_delete_assets(db: Session, asset_ids: list[int]) -> int:
     db.query(AssetTag).filter(AssetTag.asset_id.in_(asset_ids)).delete(synchronize_session=False)
     db.query(Asset).filter(Asset.id.in_(asset_ids)).delete(synchronize_session=False)
     db.commit()
+    invalidate_cache("dashboard")
+    invalidate_cache("assets")
     return count
 
 

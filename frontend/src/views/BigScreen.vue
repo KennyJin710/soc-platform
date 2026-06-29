@@ -3,7 +3,7 @@
     <div class="top-bar">
       <h1>安全态势感知大屏</h1>
       <div class="clock">{{ clock }}</div>
-      <el-button type="primary" link style="color:#00d4ff" @click="toggleFullscreen">
+      <el-button type="primary" link style="color:var(--color-info)" @click="toggleFullscreen">
         <el-icon><FullScreen v-if="!isFullscreen" /><Close v-else /></el-icon>
         {{ isFullscreen ? '退出全屏' : '全屏' }}
       </el-button>
@@ -141,7 +141,7 @@ const trendOption = computed(() => {
     grid: { left: 40, right: 20, bottom: 30, top: 10 },
     xAxis: { type: 'category', data: days, axisLabel: { color: '#5a7a9a', fontSize: 10 }, axisLine: { lineStyle: { color: '#1a3a5c' } } },
     yAxis: { type: 'value', axisLabel: { color: '#5a7a9a' }, splitLine: { lineStyle: { color: '#1a3a5c' } } },
-    series: [{ type: 'line', data: vulnCounts, smooth: true, lineStyle: { color: '#00d4ff' }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(0,212,255,0.3)' }, { offset: 1, color: 'rgba(0,212,255,0)' }] } }, itemStyle: { color: '#00d4ff' } }],
+    series: [{ type: 'line', data: vulnCounts, smooth: true, lineStyle: { color: 'var(--color-info)' }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(0,212,255,0.3)' }, { offset: 1, color: 'rgba(0,212,255,0)' }] } }, itemStyle: { color: 'var(--color-info)' } }],
   }
 })
 
@@ -179,7 +179,7 @@ const metricsOption = computed(() => {
         axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
         pointer: { show: false }, anchor: { show: false },
         title: { show: true, offsetCenter: [0, '70%'], color: '#5a7a9a', fontSize: 11 },
-        detail: { valueAnimation: true, offsetCenter: [0, '40%'], color: '#00d4ff', fontSize: 22, fontWeight: 'bold', formatter: '{value}%' },
+        detail: { valueAnimation: true, offsetCenter: [0, '40%'], color: 'var(--color-info)', fontSize: 22, fontWeight: 'bold', formatter: '{value}%' },
         data: [{ value: m.vuln_fix_rate || 0, name: '修复率' }],
       },
       { type: 'gauge', center: ['75%', '50%'], radius: '60%', startAngle: 200, endAngle: -20, min: 0, max: 100,
@@ -188,7 +188,7 @@ const metricsOption = computed(() => {
         axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
         pointer: { show: false }, anchor: { show: false },
         title: { show: true, offsetCenter: [0, '70%'], color: '#5a7a9a', fontSize: 11 },
-        detail: { valueAnimation: true, offsetCenter: [0, '40%'], color: '#00ff88', fontSize: 22, fontWeight: 'bold', formatter: '{value}' },
+        detail: { valueAnimation: true, offsetCenter: [0, '40%'], color: 'var(--color-success)', fontSize: 22, fontWeight: 'bold', formatter: '{value}' },
         data: [{ value: m.security_score || 0, name: '安全评分' }],
       },
     ],
@@ -204,7 +204,7 @@ const complianceOption = computed(() => {
       axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
       pointer: { show: false }, anchor: { show: false },
       title: { show: true, offsetCenter: [0, '70%'], color: '#5a7a9a', fontSize: 14 },
-      detail: { valueAnimation: true, offsetCenter: [0, '40%'], color: '#00d4ff', fontSize: 32, fontWeight: 'bold', formatter: '{value}%' },
+      detail: { valueAnimation: true, offsetCenter: [0, '40%'], color: 'var(--color-info)', fontSize: 32, fontWeight: 'bold', formatter: '{value}%' },
       data: [{ value: rate, name: '合规率' }],
     }],
   }
@@ -259,7 +259,7 @@ const mapOption = computed(() => {
       if (p.seriesType === 'effectScatter') return `${p.name}<br/>攻击次数: ${p.value[2]}<br/>类型: ${attacks.find(a => a.location === p.name)?.type || '-'}`
       return p.name
     }},
-    visualMap: { min: 0, max: Math.max(...attacks.map(a => a.count), 1), left: 10, bottom: 10, text: ['高', '低'], textStyle: { color: '#5a7a9a' }, inRange: { color: ['#0d1b30', '#1a4a6c', '#00d4ff'] }, calculable: true },
+    visualMap: { min: 0, max: Math.max(...attacks.map(a => a.count), 1), left: 10, bottom: 10, text: ['高', '低'], textStyle: { color: '#5a7a9a' }, inRange: { color: ['#0d1b30', '#1a4a6c', 'var(--color-info)'] }, calculable: true },
     geo: { map: 'china', roam: true, label: { show: false }, itemStyle: { areaColor: '#0d1b30', borderColor: '#1a3a5c' }, emphasis: { itemStyle: { areaColor: '#1a3a5c' } } },
     series: [
       { type: 'map', map: 'china', geoIndex: 0, data: topCities.map(city => ({ name: city, value: attacks.filter(a => a.location === city).reduce((s, a) => s + a.count, 0) })) },
@@ -342,7 +342,7 @@ onUnmounted(() => {
   margin: 0;
   font-size: clamp(16px, 2.5vw, 26px);
   letter-spacing: 4px;
-  background: linear-gradient(90deg, #00d4ff, #00ff88);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-success));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -365,7 +365,7 @@ onUnmounted(() => {
   padding: 12px;
   overflow: auto;
 }
-.bs-card h3 { margin: 0 0 8px; font-size: clamp(11px, 1.2vw, 14px); color: #00d4ff; letter-spacing: 1px; }
+.bs-card h3 { margin: 0 0 8px; font-size: clamp(11px, 1.2vw, 14px); color: var(--color-info); letter-spacing: 1px; }
 .alert-list, .scan-list { display: flex; flex-direction: column; gap: 6px; }
 .alert-item, .scan-item {
   display: flex;
@@ -394,7 +394,7 @@ onUnmounted(() => {
   color: #5a7a9a;
   z-index: 100;
 }
-.status-bar b { color: #00d4ff; }
+.status-bar b { color: var(--color-info); }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .status-dot.online { background: #67C23A; box-shadow: 0 0 6px #67C23A; }
 .ws-status { margin-left: auto; font-size: 11px; }

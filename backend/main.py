@@ -163,11 +163,16 @@ app.add_middleware(SecurityHeadersMiddleware)
 
 @app.middleware("http")
 async def no_cache_api_middleware(request: Request, call_next):
-    """Add Cache-Control: no-store to all API responses."""
+    """Add Cache-Control headers to API responses."""
     response = await call_next(request)
-    if request.url.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-        response.headers["Pragma"] = "no-cache"
+    path = request.url.path
+    if path.startswith("/api/"):
+        # 高频只读接口允许 5s 短期缓存（nginx 也做了 proxy_cache 控制）
+        if request.method == "GET" and any(p in path for p in ("/dashboard", "/assets")):
+            response.headers["Cache-Control"] = "public, max-age=5, stale-while-revalidate=10"
+        else:
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            response.headers["Pragma"] = "no-cache"
     return response
 
 

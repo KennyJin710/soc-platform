@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "nuclei placeholder - install real nuclei binary for scan functionality"
+exit 1

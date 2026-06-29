@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import sessionmaker, declarative_base, Session as SASession
 from sqlalchemy.exc import SQLAlchemyError
 
 from core.config import settings
@@ -21,13 +21,23 @@ def get_redis_client():
 
 engine = create_engine(
     settings.database_url,
-    pool_size=10,
-    max_overflow=20,
-    pool_recycle=3600,
+    pool_size=8,
+    max_overflow=12,
+    pool_recycle=1800,
     pool_pre_ping=True,
+    pool_timeout=30,
+    pool_use_lifo=True,  # LIFO: 复用最近释放的连接，减少空闲连接开销
     echo=settings.DB_ECHO,
 )
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+class RoutingSession(SASession):
+    """支持读写分离的 Session — 当前单实例模式，未来配置主从后自动生效"""
+    def get_bind(self, mapper=None, clause=None, **kw):
+        # 当前单实例，所有操作路由到同一个 engine
+        # 未来扩展：通过 clause 判断 SELECT 路由到从库 engine_read
+        return super().get_bind(mapper=mapper, clause=clause, **kw)
+
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, class_=RoutingSession, expire_on_commit=False)  # 减少 commit 后额外 SELECT
 Base = declarative_base()
 
 

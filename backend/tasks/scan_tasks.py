@@ -11,6 +11,7 @@
 
 # Full patched run_scan function:
 
+from urllib.parse import urlparse
 import uuid
 import base64
 import logging
@@ -27,6 +28,16 @@ logger = logging.getLogger(__name__)
 # ── Pipeline stage definitions per mode ─────────────────────────────────────
 
 PIPELINE_STAGES = {
+    "quick": [
+        {"name": "host_discovery", "engine": "masscan", "required": True,
+         "description": "高速主机发现", "fallback": "nmap"},
+        {"name": "service_scan", "engine": "nmap", "required": True,
+         "description": "服务识别", "scan_type": "service"},
+        {"name": "web_security", "engine": "web_full", "required": True,
+         "description": "Web安全扫描(安全头/CORS/Cookie/信息泄露/目录枚举/技术栈)"},
+        {"name": "vuln_scan", "engine": "nuclei", "required": True,
+         "description": "Nuclei漏洞扫描(CVE+配置缺陷)", "strategy": "cves"},
+    ],
     "discovery": [
         {"name": "host_discovery", "engine": "masscan", "required": True,
          "description": "高速主机发现", "fallback": "nmap"},
@@ -41,19 +52,31 @@ PIPELINE_STAGES = {
         {"name": "vuln_scan", "engine": "nuclei", "required": True,
          "description": "漏洞扫描", "strategy": "cves"},
     ],
+    "full": [
+        {"name": "host_discovery", "engine": "masscan", "required": True,
+         "description": "高速主机发现", "fallback": "nmap"},
+        {"name": "service_scan", "engine": "nmap", "required": True,
+         "description": "服务识别", "scan_type": "service"},
+        {"name": "web_security", "engine": "web_full", "required": True,
+         "description": "Web安全扫描(安全头/CORS/Cookie/信息泄露/目录枚举/技术栈)"},
+        {"name": "vuln_scan", "engine": "nuclei", "required": True,
+         "description": "Nuclei漏洞扫描(CVE+配置缺陷)", "strategy": "cves"},
+        {"name": "weak_password", "engine": "auth_scan", "required": False,
+         "description": "弱口令检测"},
+    ],
     "penetration": [
         {"name": "host_discovery", "engine": "masscan", "required": True,
          "description": "高速主机发现", "fallback": "nmap"},
         {"name": "service_scan", "engine": "nmap", "required": True,
          "description": "服务识别", "scan_type": "service"},
         {"name": "web_security", "engine": "web_full", "required": True,
-         "description": "Web安全扫描（安全头/CORS/Cookie/信息泄露/目录枚举/技术栈）"},
+         "description": "Web安全扫描(安全头/CORS/Cookie/信息泄露/目录枚举/技术栈)"},
         {"name": "vuln_scan", "engine": "nuclei", "required": True,
-         "description": "Nuclei漏洞扫描（CVE+配置缺陷）", "strategy": "cves"},
+         "description": "Nuclei漏洞扫描(CVE+配置缺陷)", "strategy": "cves"},
         {"name": "weak_password", "engine": "auth_scan", "required": False,
          "description": "弱口令检测"},
         {"name": "exploit", "engine": "nmap", "required": False,
-         "description": "漏洞利用验证（Phase 3）", "enabled": False},
+         "description": "漏洞利用验证(Phase 3)", "enabled": False},
     ],
 }
 
@@ -77,10 +100,10 @@ def _calc_scan_timeout(target: str, scan_type: str) -> int:
 
     if scan_type in ("full", "vuln", "penetration"):
         base_per_host = 120  # 2 min per host for deep scans
-    elif scan_type in ("service", "assessment"):
+    elif scan_type in ("service", "assessment", "quick"):
         base_per_host = 60
     else:
-        base_per_host = 30  # 30s per host for quick/discovery
+        base_per_host = 30  # 30s per host for discovery
 
     # Scale: first 10 hosts = base, then logarithmic scaling
     if total_ips <= 10:
@@ -152,6 +175,14 @@ def run_scan(self, task_id: str):
         mode = getattr(task, "mode", None)
         has_stages = db.query(ScanStage).filter(ScanStage.task_id == task_id).count() > 0
 
+        # Auto-assign pipeline mode for quick/full/vuln scan types
+        if not mode:
+            scan_type = task.scan_type or ""
+            if scan_type in ("quick", "full", "vuln", "penetration"):
+                mode = scan_type if scan_type in PIPELINE_STAGES else "penetration"
+                task.mode = mode
+                db.commit()
+
         if mode or has_stages:
             if not has_stages and mode:
                 _create_stages_from_mode(db, task)
@@ -213,7 +244,7 @@ def _run_pipeline(db, r, task, task_id, dynamic_timeout=7200):
         if stage.config and not stage.config.get("enabled", True):
             stage.status = "skipped"
             db.commit()
-            _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} — 跳过（已禁用）")
+            _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} - 跳过(已禁用)")
             _publish_progress(r, task_id, "running", base_progress + stage_progress_range,
                              {"stage": stage.name, "stage_status": "skipped"})
             continue
@@ -226,7 +257,7 @@ def _run_pipeline(db, r, task, task_id, dynamic_timeout=7200):
         if not engine_cls and engine_fallback:
             engine_cls = ENGINE_MAP.get(engine_fallback)
             engine_name = engine_fallback
-            _log(task_id, f"阶段 {stage_num}: {stage.engine} 不可用，回退到 {engine_fallback}")
+            _log(task_id, f"阶段 {stage_num}: {stage.engine} 不可用,回退到 {engine_fallback}")
             stage.engine = engine_name
             db.commit()
 
@@ -234,7 +265,7 @@ def _run_pipeline(db, r, task, task_id, dynamic_timeout=7200):
             stage.status = "failed"
             stage.error = f"Engine {stage.engine} not found"
             db.commit()
-            _log(task_id, f"阶段 {stage_num}: {stage.name} — 引擎不可用")
+            _log(task_id, f"阶段 {stage_num}: {stage.name} - 引擎不可用")
             if stage.config and stage.config.get("required", False):
                 task.status = "failed"
                 task.completed_at = datetime.now(_BJT)
@@ -250,13 +281,13 @@ def _run_pipeline(db, r, task, task_id, dynamic_timeout=7200):
             if fallback_name:
                 fallback_cls = ENGINE_MAP.get(fallback_name)
                 if fallback_cls and fallback_cls().is_available():
-                    _log(task_id, f"阶段 {stage_num}: {engine.name} 不可用，回退到 {fallback_name}")
+                    _log(task_id, f"阶段 {stage_num}: {engine.name} 不可用,回退到 {fallback_name}")
                     engine_name = fallback_name
                     engine = fallback_cls()
                     stage.engine = engine_name
                     db.commit()
                 else:
-                    _log(task_id, f"阶段 {stage_num}: {stage.name} — {engine.name} 和回退 {fallback_name} 均不可用")
+                    _log(task_id, f"阶段 {stage_num}: {stage.name} - {engine.name} 和回退 {fallback_name} 均不可用")
                     if stage.config and stage.config.get("required", False):
                         task.status = "failed"
                         task.completed_at = datetime.now(_BJT)
@@ -272,7 +303,7 @@ def _run_pipeline(db, r, task, task_id, dynamic_timeout=7200):
         stage.status = "running"
         stage.started_at = datetime.now(_BJT)
         db.commit()
-        _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} ({engine.name}) — 开始")
+        _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} ({engine.name}) - 开始")
         _publish_progress(r, task_id, "running", base_progress,
                          {"stage": stage.name, "stage_num": stage_num, "total_stages": total_stages})
 
@@ -335,7 +366,7 @@ def _run_pipeline(db, r, task, task_id, dynamic_timeout=7200):
             stage.result_summary = summary
             db.commit()
 
-            _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} — 完成 ({len(findings)} 发现)")
+            _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} - 完成 ({len(findings)} 发现)")
             _publish_progress(r, task_id, "running", base_progress + stage_progress_range,
                              {"stage": stage.name, "stage_status": "completed",
                               "stage_findings": len(findings)})
@@ -346,7 +377,7 @@ def _run_pipeline(db, r, task, task_id, dynamic_timeout=7200):
             stage.error = str(e)[:500]
             stage.completed_at = datetime.now(_BJT)
             db.commit()
-            _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} — 失败: {str(e)[:200]}")
+            _log(task_id, f"阶段 {stage_num}/{total_stages}: {stage.name} - 失败: {str(e)[:200]}")
 
             if stage.config and stage.config.get("required", False):
                 task.status = "failed"
@@ -422,7 +453,7 @@ def _create_stages_from_mode(db, task):
 # ── Legacy single-engine execution ──────────────────────────────────────────
 
 def _run_single_engine(db, r, task, task_id, dynamic_timeout=7200):
-    """Original single-engine scan logic — fully backward compatible."""
+    """Original single-engine scan logic - fully backward compatible."""
     from models.models import ScanResult, Asset, Vulnerability, AuthCredential
     from services.engines import ENGINE_MAP
 
@@ -589,15 +620,28 @@ def _build_web_targets(alive_hosts: list, service_ports: dict, all_findings: lis
     return " ".join(targets)
 
 
-def _store_findings(db, task_id, findings, engine_name, engine_type):
-    """Store scan findings as ScanResult + Vulnerability + Asset records."""
+
+def _safe_ip(host: str, max_len: int = 255) -> str:
+    """Extract hostname from URL and truncate to fit ip_address column."""
+    if not host:
+        return "unknown"
+    host = host.strip()
+    if len(host) > max_len:
+        host = host[:max_len]
+    return host
+
+def _store_findings(db, task_id, findings, engine_name, engine_type, flush_interval=50):
+    """Store scan findings as ScanResult + Vulnerability + Asset records (batch flush)."""
     from models.models import ScanResult, Asset, Vulnerability
 
     _asset_cache = {}
+    pending_count = 0
+
     for f in findings:
+        f_host = f.get("host", "")
         sr = ScanResult(
             id=str(uuid.uuid4()), task_id=task_id,
-            ip=f.get("host", ""),
+            ip=f_host[:255],
             port=f.get("port") or 0,
             protocol=f.get("protocol") or "tcp",
             service=f.get("title", ""),
@@ -607,8 +651,8 @@ def _store_findings(db, task_id, findings, engine_name, engine_type):
         )
         db.add(sr)
 
-        if f.get("type") == "vulnerability" or f.get("severity") in ("critical", "high", "medium"):
-            host = f.get("host", "")
+        if f.get("type") in ("vulnerability", "web") or f.get("severity") in ("critical", "high", "medium"):
+            host = f_host
             asset = _asset_cache.get(host) or db.query(Asset).filter(Asset.ip_address == host).first()
             vuln = Vulnerability(
                 id=str(uuid.uuid4()),
@@ -625,18 +669,28 @@ def _store_findings(db, task_id, findings, engine_name, engine_type):
             )
             db.add(vuln)
 
-        host = f.get("host")
+        host = f_host
         if host:
-            existing = _asset_cache.get(host) or db.query(Asset).filter(Asset.ip_address == host).first()
+            safe_host = _safe_ip(host)
+            existing = _asset_cache.get(safe_host) or db.query(Asset).filter(Asset.ip_address == safe_host).first()
             if not existing:
                 new_asset = Asset(
-                    id=str(uuid.uuid4()), ip_address=host,
+                    id=str(uuid.uuid4()), ip_address=safe_host,
                     asset_type=engine_type,
                     status="online", criticality="medium",
                 )
                 db.add(new_asset)
                 db.flush()
-                _asset_cache[host] = new_asset
+                _asset_cache[safe_host] = new_asset
+
+        pending_count += 1
+        if pending_count >= flush_interval:
+            db.flush()
+            pending_count = 0
+
+    # Flush remaining
+    if pending_count > 0:
+        db.flush()
 
 
 def _resolve_credential(db, credential_id):

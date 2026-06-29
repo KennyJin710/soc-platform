@@ -22,6 +22,24 @@ class WebFullScanEngine(BaseEngine):
         if not target.startswith(("http://", "https://")):
             target = f"https://{target}"
 
+        # 拆分多目标（空格分隔的 URL 列表），逐个扫描
+        targets = target.strip().split()
+        if len(targets) > 1:
+            all_merged = {"findings": [], "summary": {"total": 0, "by_engine": {}, "by_severity": {}, "dedup_removed": 0}}
+            for t in targets:
+                r = self._scan_single(t, scan_type, ports, **kwargs)
+                all_merged["findings"].extend(r.get("findings", []))
+            # 去重
+            deduped = _deduplicate(all_merged["findings"])
+            all_merged["findings"] = deduped
+            all_merged["summary"]["total"] = len(deduped)
+            for f in deduped:
+                s = f.get("severity", "info")
+                all_merged["summary"]["by_severity"][s] = all_merged["summary"].get("by_severity", {}).get(s, 0) + 1
+            return all_merged
+        return self._scan_single(target, scan_type, ports, **kwargs)
+
+    def _scan_single(self, target: str, scan_type: str = "full", ports: str = "", **kwargs) -> dict:
         all_findings = []
         results = {}
         engines = []

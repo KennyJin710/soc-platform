@@ -21,9 +21,10 @@ frontend/dist/
 *.swp
 *.swo
 
-# Environment
+# Environment - NEVER commit real secrets
 .env
 .env.local
+.env.production
 *.log
 logs/
 
@@ -35,10 +36,11 @@ redis_data/
 .DS_Store
 Thumbs.db
 
-# Backup
+# Backup & archives
 *.tar.gz
+*.zip
 
-# Security - never commit secrets
+# Security
 .secret_key
 *.coverage
 *.pem
@@ -46,4 +48,57 @@ Thumbs.db
 *.cert
 
 # pip-packages (rebuild from requirements.txt)
-soc-platform/backend/pip-packages/
+backend/pip-packages/
+
+# Temp / debug files
+*.bak
+*.bak.*
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.html
+!backend/templates/**/*.html
+!frontend/index.html
+!frontend/public/**/*.html
+
+# Fix scripts (one-time patches, not production code)
+*_fix*.py
+fix_*.py
+*_hotfix.py
+
+# Quality tools (local only)
+.quality/
+
+# OpenClaw workspace files
+.openclaw/
+.learnings/
+skills/
+memory/
+backups/
+store-quality-check/
+
+# Evolution audit artifacts
+evolution-*.json
+evolution-*.md
+evolution-audit*.py
+
+# Misc temp
+openclaw-workspace-state.json
+problem_patterns_analysis.json
+report_*.html
+report_*.pdf
+report_*.txt
+report2_*.txt
+user_report.*
+verify_report.*
+page-*.png
+pdf_page_*.png
+scan_tasks_fix*.py
+nmap_engine_fix.py
+report_engine_fix*.py
+scans_clean.js
+scans_fix*.js
+complexity_analysis.py
+progress_report.md

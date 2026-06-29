@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from datetime import timedelta
 _BJT = timezone(timedelta(hours=8))
 from sqlalchemy import Column, String, DateTime, Text
-from core.database import Base
+from models.base import Base
 
 
 class ComplianceMapping(Base):

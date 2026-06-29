@@ -65,27 +65,27 @@
       <!-- Stats Cards -->
       <el-row :gutter="16" class="stat-row">
         <el-col :span="6">
-          <div class="stat-card" style="border-top-color: #ff4757">
+          <div class="stat-card" style="border-top-color: var(--color-critical)">
             <div class="stat-card__label">新增漏洞</div>
-            <div class="stat-card__value" style="color: #ff4757">{{ diffResult.newVulns.length }}</div>
+            <div class="stat-card__value" style="color: var(--color-critical)">{{ diffResult.newVulns.length }}</div>
           </div>
         </el-col>
         <el-col :span="6">
-          <div class="stat-card" style="border-top-color: #2ed573">
+          <div class="stat-card" style="border-top-color: var(--color-success)">
             <div class="stat-card__label">已修复</div>
-            <div class="stat-card__value" style="color: #2ed573">{{ diffResult.fixedVulns.length }}</div>
+            <div class="stat-card__value" style="color: var(--color-success)">{{ diffResult.fixedVulns.length }}</div>
           </div>
         </el-col>
         <el-col :span="6">
-          <div class="stat-card" style="border-top-color: #95a5a6">
+          <div class="stat-card" style="border-top-color: var(--text-muted)">
             <div class="stat-card__label">未变更</div>
-            <div class="stat-card__value" style="color: #95a5a6">{{ diffResult.unchanged.length }}</div>
+            <div class="stat-card__value" style="color: var(--text-muted)">{{ diffResult.unchanged.length }}</div>
           </div>
         </el-col>
         <el-col :span="6">
-          <div class="stat-card" style="border-top-color: #70a1ff">
+          <div class="stat-card" style="border-top-color: var(--color-info)">
             <div class="stat-card__label">总差异</div>
-            <div class="stat-card__value" style="color: #70a1ff">{{ diffResult.newVulns.length + diffResult.fixedVulns.length }}</div>
+            <div class="stat-card__value" style="color: var(--color-info)">{{ diffResult.newVulns.length + diffResult.fixedVulns.length }}</div>
           </div>
         </el-col>
       </el-row>
@@ -171,11 +171,11 @@ const severityLabelMap = {
   info: '信息',
 }
 const severityColorMap = {
-  critical: '#ff4757',
-  high: '#ff6348',
-  medium: '#ffa502',
-  low: '#70a1ff',
-  info: '#95a5a6',
+  critical: 'var(--color-critical)',
+  high: 'var(--color-critical)',
+  medium: 'var(--color-medium)',
+  low: 'var(--color-info)',
+  info: 'var(--text-muted)',
 }
 
 // Scan options for selectors
@@ -257,8 +257,8 @@ onMounted(() => {
 
 .stat-row { margin-bottom: 16px; }
 .stat-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
   border-top: 3px solid transparent;
   border-radius: var(--radius-md);
   padding: 16px 20px;

@@ -42,7 +42,8 @@ app.conf.update(
     # ── Concurrency optimization ──
     # Default worker concurrency (override with CLI --concurrency=N)
     # For 4-core server: 8 workers (2x cores) for scan tasks
-    worker_max_tasks_per_child=20,  # Restart worker process after 20 tasks to prevent memory leaks
+    worker_max_tasks_per_child=10,  # Restart worker process after 10 tasks to prevent memory leaks
+    worker_max_memory_per_child=400_000,  # ~400MB hard limit, auto-restart on breach
     # ── Task priority ──
     task_default_priority=5,  # Default mid priority (0=highest, 9=lowest)
 )
