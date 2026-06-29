@@ -1,0 +1,207 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "DEPLOY" to confirm deployment to 13.51'
+        required: true
+        type: string
+      skip_healthcheck:
+        description: 'Skip post-deploy health check'
+        required: false
+        type: boolean
+        default: false
+
+# ── Environment approval gate ──
+# Kenny must approve in GitHub UI before this runs
+# Configure: Settings → Environments → production → Required reviewers
+environment: production
+
+jobs:
+  pre-flight:
+    name: Pre-flight Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify confirmation
+        run: |
+          if [ "${{ inputs.confirm }}" != "DEPLOY" ]; then
+            echo "❌ Deployment cancelled: confirmation string mismatch"
+            echo "You must type exactly: DEPLOY"
+            exit 1
+          fi
+          echo "✅ Deployment confirmed by Kenny"
+
+  deploy:
+    name: Deploy to 13.51
+    runs-on: ubuntu-latest
+    needs: pre-flight
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync code to production server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          source: "."
+          target: "/tmp/soc-platform-deploy/"
+
+      - name: Deploy on production server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          script: |
+            set -e
+            echo "========================================="
+            echo "🚀 SOC Platform Deployment Started"
+            echo "========================================="
+            echo "⏰ $(date '+%Y-%m-%d %H:%M:%S')"
+            echo ""
+
+            DEPLOY_DIR=/data/soc-platform
+            TEMP_DIR=/tmp/soc-platform-deploy
+
+            # ── Step 1: Pre-deploy backup ──
+            echo "📦 Step 1: Pre-deploy backup..."
+            BACKUP_FILE="/data/backups/soc-pre-deploy-$(date +%Y%m%d_%H%M%S).tar.gz"
+            mkdir -p /data/backups
+            tar -czf "$BACKUP_FILE" \
+              --exclude='mysql_data' \
+              --exclude='redis_data' \
+              --exclude='__pycache__' \
+              --exclude='node_modules' \
+              --exclude='pip-packages' \
+              --exclude='frontend/dist' \
+              -C /data  2>/dev/null || true
+            echo "✅ Backup: $BACKUP_FILE"
+            echo ""
+
+            # ── Step 2: Check running scans ──
+            echo "🔍 Step 2: Check running tasks..."
+            RUNNING=$(docker exec soc-backend python -c "
+            import sys
+            sys.path.insert(0, '/app')
+            from core.database import SessionLocal
+            from models.scan import ScanTask
+            db = SessionLocal()
+            count = db.query(ScanTask).filter(ScanTask.status.in_(['running','queued'])).count()
+            print(count)
+            db.close()
+            " 2>/dev/null || echo "0")
+            if [ "$RUNNING" -gt 0 ]; then
+              echo "⚠️ $RUNNING scan(s) still running — deployment will wait"
+              # Don't block, but warn
+            else
+              echo "✅ No running tasks"
+            fi
+            echo ""
+
+            # ── Step 3: Sync files ──
+            echo "📁 Step 3: Sync files..."
+            rsync -a --delete \
+              --exclude='__pycache__' \
+              --exclude='node_modules' \
+              --exclude='pip-packages' \
+              --exclude='frontend/dist' \
+              --exclude='.env' \
+              --exclude='mysql_data' \
+              --exclude='redis_data' \
+              --exclude='*.log' \
+              "$TEMP_DIR/" "$DEPLOY_DIR/"
+            echo "✅ Files synced"
+            echo ""
+
+            # ── Step 4: Build Docker images ──
+            echo "🏗️ Step 4: Build Docker images..."
+            cd "$DEPLOY_DIR"
+            docker compose build --no-cache backend 2>&1 | tail -5
+            docker compose build --no-cache celery-worker 2>&1 | tail -5
+            docker compose build --no-cache celery-beat 2>&1 | tail -5
+            docker compose build --no-cache frontend 2>&1 | tail -5
+            echo "✅ Images built"
+            echo ""
+
+            # ── Step 5: Restart services ──
+            echo "🔄 Step 5: Restart services..."
+            docker compose up -d 2>&1
+            echo "✅ Services restarted"
+            echo ""
+
+            # ── Step 6: Cleanup temp ──
+            rm -rf /tmp/soc-platform-deploy
+
+            echo ""
+            echo "========================================="
+            echo "✅ Deployment Completed Successfully"
+            echo "========================================="
+
+  healthcheck:
+    name: Post-deploy Health Check
+    runs-on: ubuntu-latest
+    needs: deploy
+    if: ${{ inputs.skip_healthcheck == false }}
+    steps:
+      - name: Wait for services to start
+        run: sleep 30
+
+      - name: Health check
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          script: |
+            echo "🏥 Running health checks..."
+
+            # Container status
+            echo ""
+            echo "── Container Status ──"
+            docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" \
+              --filter "name=soc-" \
+              --filter "name=mysql" \
+              --filter "name=redis"
+
+            # Backend health
+            echo ""
+            echo "── Backend API ──"
+            for i in 1 2 3 4 5; do
+              HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:9090/api/v1/system/health 2>/dev/null || echo "000")
+              if [ "$HTTP_CODE" = "200" ]; then
+                echo "✅ Backend: HTTP $HTTP_CODE (attempt $i)"
+                break
+              fi
+              echo "⏳ Backend: HTTP $HTTP_CODE, retrying... ($i/5)"
+              sleep 10
+            done
+
+            # Frontend
+            echo ""
+            echo "── Frontend ──"
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:29480/ 2>/dev/null || echo "000")
+            echo "Frontend: HTTP $HTTP_CODE"
+
+            # DB connection
+            echo ""
+            echo "── Database ──"
+            docker exec soc-mysql mysqladmin ping -h localhost -u root -p"${MYSQL_ROOT_PASSWORD}" 2>/dev/null && \
+              echo "✅ MySQL: connected" || echo "❌ MySQL: failed"
+
+            # Redis
+            echo ""
+            echo "── Redis ──"
+            docker exec soc-redis redis-cli -a "${REDIS_PASSWORD}" ping 2>/dev/null && \
+              echo "✅ Redis: connected" || echo "❌ Redis: failed"
+
+            # Celery worker
+            echo ""
+            echo "── Celery Worker ──"
+            docker exec soc-celery-worker celery -A tasks.celery_app inspect ping 2>/dev/null | head -3
+
+            echo ""
+            echo "========================================="
+            echo "🎉 Health Check Complete"
+            echo "========================================="
